@@ -1,0 +1,352 @@
+[
+  {
+    "word": "hola",
+    "reading": "OH-lah",
+    "meaning": "hello",
+    "example": "¡Hola! ¿Cómo estás?",
+    "level": "beginner"
+  },
+  {
+    "word": "adiós",
+    "reading": "ah-dee-OHS",
+    "meaning": "goodbye",
+    "example": "Adiós, hasta mañana.",
+    "level": "beginner"
+  },
+  {
+    "word": "gracias",
+    "reading": "GRAH-see-ahs",
+    "meaning": "thank you",
+    "example": "Muchas gracias por tu ayuda.",
+    "level": "beginner"
+  },
+  {
+    "word": "por favor",
+    "reading": "por fah-VOR",
+    "meaning": "please",
+    "example": "Un café, por favor.",
+    "level": "beginner"
+  },
+  {
+    "word": "sí",
+    "reading": "see",
+    "meaning": "yes",
+    "example": "Sí, estoy de acuerdo.",
+    "level": "beginner"
+  },
+  {
+    "word": "no",
+    "reading": "noh",
+    "meaning": "no",
+    "example": "No, gracias.",
+    "level": "beginner"
+  },
+  {
+    "word": "bueno",
+    "reading": "BWEH-noh",
+    "meaning": "good",
+    "example": "El libro es muy bueno.",
+    "level": "beginner"
+  },
+  {
+    "word": "malo",
+    "reading": "MAH-loh",
+    "meaning": "bad",
+    "example": "El tiempo está malo hoy.",
+    "level": "beginner"
+  },
+  {
+    "word": "grande",
+    "reading": "GRAHN-deh",
+    "meaning": "big, large",
+    "example": "Es una casa grande.",
+    "level": "beginner"
+  },
+  {
+    "word": "pequeño",
+    "reading": "peh-KEN-yoh",
+    "meaning": "small",
+    "example": "Tengo un perro pequeño.",
+    "level": "beginner"
+  },
+  {
+    "word": "comer",
+    "reading": "koh-MEHR",
+    "meaning": "to eat",
+    "example": "Me gusta comer pizza.",
+    "level": "beginner"
+  },
+  {
+    "word": "beber",
+    "reading": "beh-BEHR",
+    "meaning": "to drink",
+    "example": "¿Quieres beber agua?",
+    "level": "beginner"
+  },
+  {
+    "word": "hablar",
+    "reading": "ah-BLAHR",
+    "meaning": "to speak",
+    "example": "Yo hablo español.",
+    "level": "beginner"
+  },
+  {
+    "word": "escribir",
+    "reading": "ehs-kree-BEER",
+    "meaning": "to write",
+    "example": "Voy a escribir una carta.",
+    "level": "beginner"
+  },
+  {
+    "word": "leer",
+    "reading": "leh-EHR",
+    "meaning": "to read",
+    "example": "Me gusta leer libros.",
+    "level": "beginner"
+  },
+  {
+    "word": "casa",
+    "reading": "KAH-sah",
+    "meaning": "house, home",
+    "example": "Mi casa es tu casa.",
+    "level": "beginner"
+  },
+  {
+    "word": "familia",
+    "reading": "fah-MEE-lee-ah",
+    "meaning": "family",
+    "example": "Mi familia es grande.",
+    "level": "beginner"
+  },
+  {
+    "word": "amigo",
+    "reading": "ah-MEE-goh",
+    "meaning": "friend",
+    "example": "Él es mi mejor amigo.",
+    "level": "beginner"
+  },
+  {
+    "word": "trabajo",
+    "reading": "trah-BAH-hoh",
+    "meaning": "work, job",
+    "example": "Voy al trabajo cada día.",
+    "level": "beginner"
+  },
+  {
+    "word": "tiempo",
+    "reading": "TYEHM-poh",
+    "meaning": "time, weather",
+    "example": "No tengo tiempo hoy.",
+    "level": "beginner"
+  },
+  {
+    "word": "agua",
+    "reading": "AH-gwah",
+    "meaning": "water",
+    "example": "Necesito un vaso de agua.",
+    "level": "beginner"
+  },
+  {
+    "word": "comida",
+    "reading": "koh-MEE-dah",
+    "meaning": "food, meal",
+    "example": "La comida está deliciosa.",
+    "level": "beginner"
+  },
+  {
+    "word": "día",
+    "reading": "DEE-ah",
+    "meaning": "day",
+    "example": "Buenos días.",
+    "level": "beginner"
+  },
+  {
+    "word": "noche",
+    "reading": "NOH-cheh",
+    "meaning": "night",
+    "example": "Buenas noches.",
+    "level": "beginner"
+  },
+  {
+    "word": "mañana",
+    "reading": "mah-NYAH-nah",
+    "meaning": "morning, tomorrow",
+    "example": "Hasta mañana.",
+    "level": "beginner"
+  },
+  {
+    "word": "ahora",
+    "reading": "ah-OH-rah",
+    "meaning": "now",
+    "example": "Quiero hacerlo ahora.",
+    "level": "beginner"
+  },
+  {
+    "word": "siempre",
+    "reading": "SYEHM-preh",
+    "meaning": "always",
+    "example": "Siempre llego a tiempo.",
+    "level": "beginner"
+  },
+  {
+    "word": "nunca",
+    "reading": "NOON-kah",
+    "meaning": "never",
+    "example": "Nunca como carne.",
+    "level": "beginner"
+  },
+  {
+    "word": "mucho",
+    "reading": "MOO-choh",
+    "meaning": "much, a lot",
+    "example": "Te quiero mucho.",
+    "level": "beginner"
+  },
+  {
+    "word": "poco",
+    "reading": "POH-koh",
+    "meaning": "little, few",
+    "example": "Hablo un poco de español.",
+    "level": "beginner"
+  },
+  {
+    "word": "feliz",
+    "reading": "feh-LEES",
+    "meaning": "happy",
+    "example": "Estoy muy feliz hoy.",
+    "level": "beginner"
+  },
+  {
+    "word": "triste",
+    "reading": "TREES-teh",
+    "meaning": "sad",
+    "example": "La película fue triste.",
+    "level": "beginner"
+  },
+  {
+    "word": "cansado",
+    "reading": "kahn-SAH-doh",
+    "meaning": "tired",
+    "example": "Estoy muy cansado.",
+    "level": "beginner"
+  },
+  {
+    "word": "nuevo",
+    "reading": "NWEH-voh",
+    "meaning": "new",
+    "example": "Tengo un coche nuevo.",
+    "level": "beginner"
+  },
+  {
+    "word": "viejo",
+    "reading": "VYEH-hoh",
+    "meaning": "old",
+    "example": "Es un edificio muy viejo.",
+    "level": "beginner"
+  },
+  {
+    "word": "querer",
+    "reading": "keh-REHR",
+    "meaning": "to want, to love",
+    "example": "Quiero aprender español.",
+    "level": "beginner"
+  },
+  {
+    "word": "poder",
+    "reading": "poh-DEHR",
+    "meaning": "to be able, can",
+    "example": "¿Puedes ayudarme?",
+    "level": "beginner"
+  },
+  {
+    "word": "tener",
+    "reading": "teh-NEHR",
+    "meaning": "to have",
+    "example": "Tengo dos hermanos.",
+    "level": "beginner"
+  },
+  {
+    "word": "ir",
+    "reading": "eer",
+    "meaning": "to go",
+    "example": "Voy a la tienda.",
+    "level": "beginner"
+  },
+  {
+    "word": "venir",
+    "reading": "veh-NEER",
+    "meaning": "to come",
+    "example": "¿Puedes venir mañana?",
+    "level": "beginner"
+  },
+  {
+    "word": "saber",
+    "reading": "sah-BEHR",
+    "meaning": "to know (facts)",
+    "example": "No sé la respuesta.",
+    "level": "intermediate"
+  },
+  {
+    "word": "conocer",
+    "reading": "koh-noh-SEHR",
+    "meaning": "to know (people/places)",
+    "example": "Conozco a tu hermana.",
+    "level": "intermediate"
+  },
+  {
+    "word": "pensar",
+    "reading": "pehn-SAHR",
+    "meaning": "to think",
+    "example": "Pienso que tienes razón.",
+    "level": "intermediate"
+  },
+  {
+    "word": "sentir",
+    "reading": "sehn-TEER",
+    "meaning": "to feel",
+    "example": "Me siento bien hoy.",
+    "level": "intermediate"
+  },
+  {
+    "word": "esperar",
+    "reading": "ehs-peh-RAHR",
+    "meaning": "to wait, to hope",
+    "example": "Espero que todo salga bien.",
+    "level": "intermediate"
+  },
+  {
+    "word": "encontrar",
+    "reading": "ehn-kohn-TRAHR",
+    "meaning": "to find",
+    "example": "No puedo encontrar mis llaves.",
+    "level": "intermediate"
+  },
+  {
+    "word": "creer",
+    "reading": "kreh-EHR",
+    "meaning": "to believe",
+    "example": "Creo que es verdad.",
+    "level": "intermediate"
+  },
+  {
+    "word": "recordar",
+    "reading": "reh-kohr-DAHR",
+    "meaning": "to remember",
+    "example": "No recuerdo su nombre.",
+    "level": "intermediate"
+  },
+  {
+    "word": "olvidar",
+    "reading": "ohl-vee-DAHR",
+    "meaning": "to forget",
+    "example": "Olvidé traer el libro.",
+    "level": "intermediate"
+  },
+  {
+    "word": "entender",
+    "reading": "ehn-tehn-DEHR",
+    "meaning": "to understand",
+    "example": "No entiendo la pregunta.",
+    "level": "intermediate"
+  }
+]
