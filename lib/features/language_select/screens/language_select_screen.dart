@@ -124,7 +124,7 @@ class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          childAspectRatio: 1.2,
+                          childAspectRatio: 1.0,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
                         ),
@@ -169,16 +169,17 @@ class _LanguageCard extends StatelessWidget {
         child: Stack(
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     _getFlagEmoji(language.code),
-                    style: const TextStyle(fontSize: 32),
+                    style: const TextStyle(fontSize: 28),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     language.name,
                     style: theme.textTheme.titleMedium?.copyWith(

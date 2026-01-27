@@ -242,12 +242,22 @@ class VocabularyService {
   Future<void> updateCardState(VocabularyItem item) async {
     final db = await _getDatabase();
 
-    await db.update(
+    // Use cardToUpdateMap to exclude vocabulary_id from update values
+    final rowsUpdated = await db.update(
       'card_state',
-      item.cardToMap(),
+      item.cardToUpdateMap(),
       where: 'vocabulary_id = ?',
       whereArgs: [item.id],
     );
+
+    // If no rows were updated, the card_state might not exist - insert it
+    if (rowsUpdated == 0) {
+      await db.insert(
+        'card_state',
+        item.cardToMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
 
     await db.update(
       'vocabulary',

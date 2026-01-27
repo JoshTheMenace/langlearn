@@ -39,6 +39,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
+          // Refresh statistics when navigating away from study tab (index 1)
+          if (_selectedIndex == 1 && index != 1) {
+            ref.invalidate(studyStatisticsProvider(currentLanguage));
+          }
           setState(() {
             _selectedIndex = index;
           });

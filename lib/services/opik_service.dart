@@ -15,7 +15,7 @@ class OpikService {
   final _uuid = const Uuid();
 
   /// Whether logging is enabled (false if no valid API key)
-  bool get isEnabled => _apiKey != 'PLACEHOLDER_OPIK_KEY' && _apiKey.isNotEmpty;
+  bool get isEnabled => _apiKey.isNotEmpty;
 
   OpikService({
     Dio? dio,

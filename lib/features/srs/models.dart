@@ -92,10 +92,23 @@ class VocabularyItem extends Equatable {
     };
   }
 
-  /// Convert FSRS card to database map
+  /// Convert FSRS card to database map for INSERT (includes vocabulary_id)
   Map<String, dynamic> cardToMap() {
     return {
       'vocabulary_id': id,
+      'card_id': fsrsCard.cardId,
+      'due': fsrsCard.due.toIso8601String(),
+      'stability': fsrsCard.stability ?? 0.0,
+      'difficulty': fsrsCard.difficulty ?? 0.0,
+      'step': fsrsCard.step,
+      'state': fsrsCard.state.value,
+      'last_review': fsrsCard.lastReview?.toIso8601String(),
+    };
+  }
+
+  /// Convert FSRS card to database map for UPDATE (excludes vocabulary_id key)
+  Map<String, dynamic> cardToUpdateMap() {
+    return {
       'card_id': fsrsCard.cardId,
       'due': fsrsCard.due.toIso8601String(),
       'stability': fsrsCard.stability ?? 0.0,

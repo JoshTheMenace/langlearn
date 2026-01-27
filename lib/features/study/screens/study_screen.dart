@@ -147,26 +147,21 @@ class StudyScreen extends ConsumerStatefulWidget {
 
 class _StudyScreenState extends ConsumerState<StudyScreen> {
   @override
-  void initState() {
-    super.initState();
-    // Listen for session completion to refresh statistics
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.listen<StudySessionState>(
-        studySessionProvider(widget.languageCode),
-        (previous, next) {
-          // When session completes, refresh statistics
-          if (next.isComplete && previous?.isComplete != true) {
-            ref.invalidate(studyStatisticsProvider(widget.languageCode));
-          }
-        },
-      );
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final sessionState = ref.watch(studySessionProvider(widget.languageCode));
     final theme = Theme.of(context);
+
+    // Listen for session completion to refresh statistics
+    // ref.listen must be called in build method
+    ref.listen<StudySessionState>(
+      studySessionProvider(widget.languageCode),
+      (previous, next) {
+        // When session completes, refresh statistics
+        if (next.isComplete && previous?.isComplete != true) {
+          ref.invalidate(studyStatisticsProvider(widget.languageCode));
+        }
+      },
+    );
 
     return Scaffold(
       appBar: AppBar(

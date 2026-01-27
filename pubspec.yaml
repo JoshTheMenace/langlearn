@@ -30,7 +30,7 @@ dependencies:
 
   # Audio
   just_audio: ^0.9.37
-  record: ^5.0.5
+  # record: ^6.0.0  # Temporarily disabled - incompatible with Kotlin DSL Gradle
   permission_handler: ^11.3.0
 
   # UI
