@@ -33,4 +33,22 @@ class AppConstants {
   /// Hive boxes
   static const String settingsBox = 'settings';
   static const String cacheBox = 'cache';
+
+  /// UI constants
+  static const double defaultPadding = 16.0;
+  static const double largePadding = 24.0;
+  static const double cardBorderRadius = 12.0;
+  static const double flashcardBorderRadius = 20.0;
+
+  /// Animation durations (milliseconds)
+  static const int flashcardAnimationDuration = 300;
+  static const int defaultAnimationDuration = 200;
+
+  /// API timeouts (seconds)
+  static const int apiConnectTimeout = 30;
+  static const int apiReceiveTimeout = 60;
+
+  /// Study session limits
+  static const int maxKnownVocabForAI = 50;
+  static const int defaultSentenceCount = 3;
 }

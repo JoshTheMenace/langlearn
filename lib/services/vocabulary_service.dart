@@ -166,30 +166,55 @@ class VocabularyService {
   }
 
   /// Get all vocabulary items for a language.
+  /// Uses a single JOIN query instead of N+1 queries for performance.
   Future<List<VocabularyItem>> getVocabulary(String languageCode) async {
     final db = await _getDatabase();
 
-    final vocabResults = await db.query(
-      'vocabulary',
-      where: 'language_code = ?',
-      whereArgs: [languageCode],
-    );
+    // Single JOIN query to get vocabulary with card state
+    final results = await db.rawQuery('''
+      SELECT
+        v.id, v.word, v.reading, v.meaning, v.example_sentence,
+        v.language_code, v.level, v.created_at, v.updated_at,
+        cs.due, cs.stability, cs.difficulty, cs.elapsed_days,
+        cs.scheduled_days, cs.reps, cs.lapses, cs.state, cs.last_review
+      FROM vocabulary v
+      LEFT JOIN card_state cs ON v.id = cs.vocabulary_id
+      WHERE v.language_code = ?
+    ''', [languageCode]);
 
-    final items = <VocabularyItem>[];
-    for (final vocab in vocabResults) {
-      final cardResults = await db.query(
-        'card_state',
-        where: 'vocabulary_id = ?',
-        whereArgs: [vocab['id']],
-      );
+    return results.map((row) {
+      // Split the row into vocabulary and card state parts
+      final vocabMap = {
+        'id': row['id'],
+        'word': row['word'],
+        'reading': row['reading'],
+        'meaning': row['meaning'],
+        'example_sentence': row['example_sentence'],
+        'language_code': row['language_code'],
+        'level': row['level'],
+        'created_at': row['created_at'],
+        'updated_at': row['updated_at'],
+      };
 
-      items.add(VocabularyItem.fromMap(
-        vocab,
-        cardResults.isNotEmpty ? cardResults.first : null,
-      ));
-    }
+      // Card state may be null if LEFT JOIN found no match
+      Map<String, dynamic>? cardMap;
+      if (row['due'] != null) {
+        cardMap = {
+          'vocabulary_id': row['id'],
+          'due': row['due'],
+          'stability': row['stability'],
+          'difficulty': row['difficulty'],
+          'elapsed_days': row['elapsed_days'],
+          'scheduled_days': row['scheduled_days'],
+          'reps': row['reps'],
+          'lapses': row['lapses'],
+          'state': row['state'],
+          'last_review': row['last_review'],
+        };
+      }
 
-    return items;
+      return VocabularyItem.fromMap(vocabMap, cardMap);
+    }).toList();
   }
 
   /// Get a single vocabulary item by ID.
@@ -254,25 +279,17 @@ class VocabularyService {
   }
 
   /// Delete all vocabulary for a language.
+  /// Uses a single subquery instead of N+1 queries for performance.
   Future<void> deleteLanguageVocabulary(String languageCode) async {
     final db = await _getDatabase();
 
-    // Get all vocabulary IDs for this language
-    final vocabIds = await db.query(
-      'vocabulary',
-      columns: ['id'],
-      where: 'language_code = ?',
-      whereArgs: [languageCode],
-    );
-
-    // Delete card states
-    for (final vocab in vocabIds) {
-      await db.delete(
-        'card_state',
-        where: 'vocabulary_id = ?',
-        whereArgs: [vocab['id']],
-      );
-    }
+    // Delete card states using subquery (single query instead of N+1)
+    await db.rawDelete('''
+      DELETE FROM card_state
+      WHERE vocabulary_id IN (
+        SELECT id FROM vocabulary WHERE language_code = ?
+      )
+    ''', [languageCode]);
 
     // Delete vocabulary
     await db.delete(
@@ -301,6 +318,78 @@ class VocabularyService {
 
     return results.map((r) => r['word'] as String).toList();
   }
+
+  /// Get study statistics for a language.
+  Future<StudyStatistics> getStudyStatistics(String languageCode) async {
+    final db = await _getDatabase();
+
+    // Get total word count
+    final totalResult = await db.rawQuery(
+      'SELECT COUNT(*) as count FROM vocabulary WHERE language_code = ?',
+      [languageCode],
+    );
+    final totalWords = totalResult.first['count'] as int? ?? 0;
+
+    // Get due count (items where due date is in the past)
+    final now = DateTime.now().toIso8601String();
+    final dueResult = await db.rawQuery('''
+      SELECT COUNT(*) as count FROM card_state cs
+      JOIN vocabulary v ON cs.vocabulary_id = v.id
+      WHERE v.language_code = ? AND cs.due <= ?
+    ''', [languageCode, now]);
+    final dueCount = dueResult.first['count'] as int? ?? 0;
+
+    // Get reviewed today count
+    final todayStart = DateTime.now().copyWith(
+      hour: 0,
+      minute: 0,
+      second: 0,
+      millisecond: 0,
+    ).toIso8601String();
+    final reviewedResult = await db.rawQuery('''
+      SELECT COUNT(*) as count FROM card_state cs
+      JOIN vocabulary v ON cs.vocabulary_id = v.id
+      WHERE v.language_code = ? AND cs.last_review >= ?
+    ''', [languageCode, todayStart]);
+    final reviewedToday = reviewedResult.first['count'] as int? ?? 0;
+
+    // Get learned count (items with at least one review)
+    final learnedResult = await db.rawQuery('''
+      SELECT COUNT(*) as count FROM card_state cs
+      JOIN vocabulary v ON cs.vocabulary_id = v.id
+      WHERE v.language_code = ? AND cs.reps > 0
+    ''', [languageCode]);
+    final learnedCount = learnedResult.first['count'] as int? ?? 0;
+
+    return StudyStatistics(
+      totalWords: totalWords,
+      dueCount: dueCount,
+      reviewedToday: reviewedToday,
+      learnedCount: learnedCount,
+    );
+  }
+}
+
+/// Study statistics for a language.
+class StudyStatistics {
+  final int totalWords;
+  final int dueCount;
+  final int reviewedToday;
+  final int learnedCount;
+
+  const StudyStatistics({
+    required this.totalWords,
+    required this.dueCount,
+    required this.reviewedToday,
+    required this.learnedCount,
+  });
+
+  static const empty = StudyStatistics(
+    totalWords: 0,
+    dueCount: 0,
+    reviewedToday: 0,
+    learnedCount: 0,
+  );
 }
 
 /// Information about a language pack.

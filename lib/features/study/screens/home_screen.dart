@@ -80,6 +80,7 @@ class _HomeTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final langInfo = VocabularyService.availableLanguages[languageCode];
     final theme = Theme.of(context);
+    final statsAsync = ref.watch(studyStatisticsProvider(languageCode));
 
     return Scaffold(
       appBar: AppBar(
@@ -92,6 +93,13 @@ class _HomeTab extends ConsumerWidget {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () {
+              ref.invalidate(studyStatisticsProvider(languageCode));
+            },
+            tooltip: 'Refresh statistics',
+          ),
           IconButton(
             icon: const Icon(Icons.swap_horiz),
             onPressed: () {
@@ -133,49 +141,11 @@ class _HomeTab extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
 
-              // Stats row
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.local_fire_department,
-                      iconColor: Colors.orange,
-                      value: '0',
-                      label: 'Day Streak',
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.check_circle,
-                      iconColor: Colors.green,
-                      value: '0',
-                      label: 'Reviewed Today',
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.schedule,
-                      iconColor: Colors.blue,
-                      value: '0',
-                      label: 'Due',
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.library_books,
-                      iconColor: Colors.purple,
-                      value: '0',
-                      label: 'Total Words',
-                    ),
-                  ),
-                ],
+              // Stats row - uses real data from provider
+              statsAsync.when(
+                data: (stats) => _buildStatsGrid(stats),
+                loading: () => _buildStatsGrid(StudyStatistics.empty),
+                error: (_, __) => _buildStatsGrid(StudyStatistics.empty),
               ),
 
               const Spacer(),
@@ -205,6 +175,56 @@ class _HomeTab extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildStatsGrid(StudyStatistics stats) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _StatCard(
+                icon: Icons.local_fire_department,
+                iconColor: Colors.orange,
+                value: '${stats.learnedCount}',
+                label: 'Learned',
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _StatCard(
+                icon: Icons.check_circle,
+                iconColor: Colors.green,
+                value: '${stats.reviewedToday}',
+                label: 'Reviewed Today',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _StatCard(
+                icon: Icons.schedule,
+                iconColor: Colors.blue,
+                value: '${stats.dueCount}',
+                label: 'Due',
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _StatCard(
+                icon: Icons.library_books,
+                iconColor: Colors.purple,
+                value: '${stats.totalWords}',
+                label: 'Total Words',
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

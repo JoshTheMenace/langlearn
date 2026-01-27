@@ -47,3 +47,9 @@ final currentUserIdProvider = Provider<String>((ref) {
 final currentLanguageProvider = StateProvider<String?>((ref) {
   return null;
 });
+
+/// Study statistics provider - auto-refreshes when language changes
+final studyStatisticsProvider = FutureProvider.family<StudyStatistics, String>((ref, languageCode) async {
+  final vocabService = ref.watch(vocabularyServiceProvider);
+  return vocabService.getStudyStatistics(languageCode);
+});

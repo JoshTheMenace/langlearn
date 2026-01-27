@@ -34,16 +34,24 @@ class _LanguageSelectScreenState extends ConsumerState<LanguageSelectScreen> {
         await vocabService.loadAndImportLanguage(languageCode);
       }
 
+      // Check if still mounted before updating state
+      if (!mounted) return;
+
       // Set as current language
       ref.read(currentLanguageProvider.notifier).state = languageCode;
     } catch (e) {
+      // Check if still mounted before updating state
+      if (!mounted) return;
       setState(() {
         _error = 'Failed to load vocabulary: $e';
       });
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      // Check if still mounted before updating state
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 

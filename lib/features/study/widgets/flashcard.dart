@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants.dart';
 import '../../srs/models.dart';
 
 /// Flashcard widget for vocabulary review.
@@ -19,21 +20,28 @@ class Flashcard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          transitionBuilder: (child, animation) {
-            return FadeTransition(opacity: animation, child: child);
-          },
-          child: isRevealed
-              ? _buildRevealedCard(context, theme)
-              : _buildQuestionCard(context, theme),
+    return Semantics(
+      label: isRevealed
+          ? 'Flashcard showing ${item.word} means ${item.meaning}'
+          : 'Flashcard showing ${item.word}, tap to reveal meaning',
+      hint: isRevealed ? null : 'Double tap to reveal the answer',
+      button: !isRevealed,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppConstants.flashcardBorderRadius),
+          ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: AppConstants.flashcardAnimationDuration),
+            transitionBuilder: (child, animation) {
+              return FadeTransition(opacity: animation, child: child);
+            },
+            child: isRevealed
+                ? _buildRevealedCard(context, theme)
+                : _buildQuestionCard(context, theme),
+          ),
         ),
       ),
     );

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fsrs/fsrs.dart';
 
 import '../../../app/providers.dart';
+import '../../../services/vocabulary_service.dart';
+import '../../srs/engine.dart';
 import '../../srs/models.dart';
 import '../widgets/flashcard.dart';
 import '../widgets/rating_buttons.dart';
@@ -65,8 +67,8 @@ class StudySessionState {
 
 /// Notifier for study session.
 class StudySessionNotifier extends StateNotifier<StudySessionState> {
-  final dynamic _vocabService;
-  final dynamic _srsEngine;
+  final VocabularyService _vocabService;
+  final SRSEngine _srsEngine;
   final String _languageCode;
 
   StudySessionNotifier(
@@ -83,7 +85,7 @@ class StudySessionNotifier extends StateNotifier<StudySessionState> {
     try {
       final allItems = await _vocabService.getVocabulary(_languageCode);
       final queue = _srsEngine.createStudyQueue(
-        allItems as List<VocabularyItem>,
+        allItems,
         maxNewItems: 20,
         maxReviews: 100,
       );
@@ -134,14 +136,36 @@ class StudySessionNotifier extends StateNotifier<StudySessionState> {
 }
 
 /// Main study screen.
-class StudyScreen extends ConsumerWidget {
+class StudyScreen extends ConsumerStatefulWidget {
   final String languageCode;
 
   const StudyScreen({super.key, required this.languageCode});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final sessionState = ref.watch(studySessionProvider(languageCode));
+  ConsumerState<StudyScreen> createState() => _StudyScreenState();
+}
+
+class _StudyScreenState extends ConsumerState<StudyScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Listen for session completion to refresh statistics
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.listen<StudySessionState>(
+        studySessionProvider(widget.languageCode),
+        (previous, next) {
+          // When session completes, refresh statistics
+          if (next.isComplete && previous?.isComplete != true) {
+            ref.invalidate(studyStatisticsProvider(widget.languageCode));
+          }
+        },
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sessionState = ref.watch(studySessionProvider(widget.languageCode));
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -160,13 +184,12 @@ class StudyScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: _buildBody(context, ref, sessionState),
+      body: _buildBody(context, sessionState),
     );
   }
 
   Widget _buildBody(
     BuildContext context,
-    WidgetRef ref,
     StudySessionState sessionState,
   ) {
     if (sessionState.isLoading) {
@@ -193,7 +216,7 @@ class StudyScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
-                ref.read(studySessionProvider(languageCode).notifier).reset();
+                ref.read(studySessionProvider(widget.languageCode).notifier).reset();
               },
               child: const Text('Retry'),
             ),
@@ -203,17 +226,17 @@ class StudyScreen extends ConsumerWidget {
     }
 
     if (sessionState.queue.isEmpty) {
-      return _buildEmptyState(context, ref);
+      return _buildEmptyState(context);
     }
 
     if (sessionState.isComplete) {
-      return _buildCompleteState(context, ref, sessionState);
+      return _buildCompleteState(context, sessionState);
     }
 
-    return _buildStudyCard(context, ref, sessionState);
+    return _buildStudyCard(context, sessionState);
   }
 
-  Widget _buildEmptyState(BuildContext context, WidgetRef ref) {
+  Widget _buildEmptyState(BuildContext context) {
     final theme = Theme.of(context);
 
     return Center(
@@ -250,7 +273,6 @@ class StudyScreen extends ConsumerWidget {
 
   Widget _buildCompleteState(
     BuildContext context,
-    WidgetRef ref,
     StudySessionState sessionState,
   ) {
     final theme = Theme.of(context);
@@ -290,7 +312,7 @@ class StudyScreen extends ConsumerWidget {
             const SizedBox(height: 32),
             ElevatedButton(
               onPressed: () {
-                ref.read(studySessionProvider(languageCode).notifier).reset();
+                ref.read(studySessionProvider(widget.languageCode).notifier).reset();
               },
               child: const Text('Study More'),
             ),
@@ -302,7 +324,6 @@ class StudyScreen extends ConsumerWidget {
 
   Widget _buildStudyCard(
     BuildContext context,
-    WidgetRef ref,
     StudySessionState sessionState,
   ) {
     final notifier = ref.read(studySessionProvider(languageCode).notifier);

@@ -3,7 +3,31 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import '../core/config.dart';
+import '../core/constants.dart';
 import 'opik_service.dart';
+
+/// Custom exceptions for Gemini API errors.
+class GeminiException implements Exception {
+  final String message;
+  final String? code;
+
+  GeminiException(this.message, {this.code});
+
+  @override
+  String toString() => 'GeminiException: $message${code != null ? ' ($code)' : ''}';
+}
+
+class GeminiRateLimitException extends GeminiException {
+  GeminiRateLimitException() : super('Rate limit exceeded. Please try again later.', code: 'RATE_LIMIT');
+}
+
+class GeminiQuotaExceededException extends GeminiException {
+  GeminiQuotaExceededException() : super('API quota exceeded. Please try again later.', code: 'QUOTA_EXCEEDED');
+}
+
+class GeminiInvalidResponseException extends GeminiException {
+  GeminiInvalidResponseException(String details) : super('Invalid API response: $details', code: 'INVALID_RESPONSE');
+}
 
 /// Response from sentence generation.
 class SentenceGenerationResult {
@@ -92,8 +116,8 @@ class GeminiService {
             Dio(BaseOptions(
               baseUrl: _baseUrl,
               headers: {'Content-Type': 'application/json'},
-              connectTimeout: const Duration(seconds: 30),
-              receiveTimeout: const Duration(seconds: 60),
+              connectTimeout: const Duration(seconds: AppConstants.apiConnectTimeout),
+              receiveTimeout: const Duration(seconds: AppConstants.apiReceiveTimeout),
             ));
 
   /// Generate example sentences for a vocabulary word.
@@ -271,36 +295,103 @@ Respond naturally as a tutor. If there are mistakes, correct them kindly.
 
   /// Generate content using Gemini API.
   Future<String> _generateContent(String prompt) async {
-    final response = await _dio.post(
-      '/models/$_model:generateContent',
-      queryParameters: {'key': _apiKey},
-      data: {
-        'contents': [
-          {
-            'parts': [
-              {'text': prompt}
-            ]
-          }
-        ],
-        'generationConfig': {
-          'temperature': 0.7,
-          'maxOutputTokens': 1024,
+    try {
+      final response = await _dio.post(
+        '/models/$_model:generateContent',
+        queryParameters: {'key': _apiKey},
+        data: {
+          'contents': [
+            {
+              'parts': [
+                {'text': prompt}
+              ]
+            }
+          ],
+          'generationConfig': {
+            'temperature': 0.7,
+            'maxOutputTokens': 1024,
+          },
         },
-      },
-    );
+      );
 
-    final data = response.data as Map<String, dynamic>;
-    final candidates = data['candidates'] as List?;
+      final data = response.data;
+      if (data == null) {
+        throw GeminiInvalidResponseException('Empty response body');
+      }
 
-    if (candidates == null || candidates.isEmpty) {
-      throw Exception('No response generated');
+      final dataMap = data as Map<String, dynamic>;
+
+      // Check for API-level errors in response
+      if (dataMap.containsKey('error')) {
+        final error = dataMap['error'] as Map<String, dynamic>;
+        final code = error['code'] as int?;
+        final message = error['message'] as String? ?? 'Unknown error';
+
+        if (code == 429) {
+          throw GeminiRateLimitException();
+        } else if (code == 403 && message.contains('quota')) {
+          throw GeminiQuotaExceededException();
+        } else {
+          throw GeminiException(message, code: code?.toString());
+        }
+      }
+
+      final candidates = dataMap['candidates'] as List?;
+
+      if (candidates == null || candidates.isEmpty) {
+        // Check for blocked content
+        final promptFeedback = dataMap['promptFeedback'] as Map<String, dynamic>?;
+        if (promptFeedback != null) {
+          final blockReason = promptFeedback['blockReason'] as String?;
+          if (blockReason != null) {
+            throw GeminiException('Content blocked: $blockReason', code: 'BLOCKED');
+          }
+        }
+        throw GeminiInvalidResponseException('No candidates in response');
+      }
+
+      final candidate = candidates[0] as Map<String, dynamic>;
+
+      // Check for finish reason issues
+      final finishReason = candidate['finishReason'] as String?;
+      if (finishReason == 'SAFETY') {
+        throw GeminiException('Response blocked due to safety filters', code: 'SAFETY');
+      }
+
+      final content = candidate['content'] as Map<String, dynamic>?;
+      if (content == null) {
+        throw GeminiInvalidResponseException('No content in candidate');
+      }
+
+      final parts = content['parts'] as List?;
+      if (parts == null || parts.isEmpty) {
+        throw GeminiInvalidResponseException('No parts in content');
+      }
+
+      final text = parts[0]['text'] as String?;
+      if (text == null || text.isEmpty) {
+        throw GeminiInvalidResponseException('Empty text in response');
+      }
+
+      return text.trim();
+    } on DioException catch (e) {
+      // Handle HTTP-level errors
+      if (e.response?.statusCode == 429) {
+        throw GeminiRateLimitException();
+      } else if (e.response?.statusCode == 403) {
+        final data = e.response?.data;
+        if (data is Map && data['error']?['message']?.toString().contains('quota') == true) {
+          throw GeminiQuotaExceededException();
+        }
+        throw GeminiException('Access forbidden: ${e.message}', code: '403');
+      } else if (e.type == DioExceptionType.connectionTimeout ||
+                 e.type == DioExceptionType.receiveTimeout) {
+        throw GeminiException('Request timed out. Please try again.', code: 'TIMEOUT');
+      } else if (e.type == DioExceptionType.connectionError) {
+        throw GeminiException('Network error. Please check your connection.', code: 'NETWORK');
+      }
+      throw GeminiException(e.message ?? 'Unknown network error', code: e.response?.statusCode?.toString());
     }
-
-    final content = candidates[0]['content'] as Map<String, dynamic>;
-    final parts = content['parts'] as List;
-    final text = parts[0]['text'] as String;
-
-    return text.trim();
   }
 
   /// Parse sentence array from response.
