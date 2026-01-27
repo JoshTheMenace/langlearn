@@ -1,0 +1,345 @@
+[
+  {
+    "word": "こんにちは",
+    "reading": "konnichiwa",
+    "meaning": "hello, good afternoon",
+    "example": "こんにちは、元気ですか？",
+    "level": "beginner"
+  },
+  {
+    "word": "ありがとう",
+    "reading": "arigatou",
+    "meaning": "thank you",
+    "example": "ありがとうございます。",
+    "level": "beginner"
+  },
+  {
+    "word": "さようなら",
+    "reading": "sayounara",
+    "meaning": "goodbye",
+    "example": "さようなら、また明日。",
+    "level": "beginner"
+  },
+  {
+    "word": "はい",
+    "reading": "hai",
+    "meaning": "yes",
+    "example": "はい、そうです。",
+    "level": "beginner"
+  },
+  {
+    "word": "いいえ",
+    "reading": "iie",
+    "meaning": "no",
+    "example": "いいえ、違います。",
+    "level": "beginner"
+  },
+  {
+    "word": "食べる",
+    "reading": "taberu",
+    "meaning": "to eat",
+    "example": "毎日ご飯を食べる。",
+    "level": "beginner"
+  },
+  {
+    "word": "飲む",
+    "reading": "nomu",
+    "meaning": "to drink",
+    "example": "水を飲む。",
+    "level": "beginner"
+  },
+  {
+    "word": "行く",
+    "reading": "iku",
+    "meaning": "to go",
+    "example": "学校に行く。",
+    "level": "beginner"
+  },
+  {
+    "word": "来る",
+    "reading": "kuru",
+    "meaning": "to come",
+    "example": "友達が来る。",
+    "level": "beginner"
+  },
+  {
+    "word": "見る",
+    "reading": "miru",
+    "meaning": "to see, to watch",
+    "example": "映画を見る。",
+    "level": "beginner"
+  },
+  {
+    "word": "聞く",
+    "reading": "kiku",
+    "meaning": "to listen, to ask",
+    "example": "音楽を聞く。",
+    "level": "beginner"
+  },
+  {
+    "word": "読む",
+    "reading": "yomu",
+    "meaning": "to read",
+    "example": "本を読む。",
+    "level": "beginner"
+  },
+  {
+    "word": "書く",
+    "reading": "kaku",
+    "meaning": "to write",
+    "example": "手紙を書く。",
+    "level": "beginner"
+  },
+  {
+    "word": "話す",
+    "reading": "hanasu",
+    "meaning": "to speak, to talk",
+    "example": "日本語を話す。",
+    "level": "beginner"
+  },
+  {
+    "word": "大きい",
+    "reading": "ookii",
+    "meaning": "big, large",
+    "example": "大きい犬がいます。",
+    "level": "beginner"
+  },
+  {
+    "word": "小さい",
+    "reading": "chiisai",
+    "meaning": "small",
+    "example": "小さい猫がかわいい。",
+    "level": "beginner"
+  },
+  {
+    "word": "新しい",
+    "reading": "atarashii",
+    "meaning": "new",
+    "example": "新しい車を買った。",
+    "level": "beginner"
+  },
+  {
+    "word": "古い",
+    "reading": "furui",
+    "meaning": "old (things)",
+    "example": "古い建物です。",
+    "level": "beginner"
+  },
+  {
+    "word": "いい",
+    "reading": "ii",
+    "meaning": "good",
+    "example": "いい天気ですね。",
+    "level": "beginner"
+  },
+  {
+    "word": "悪い",
+    "reading": "warui",
+    "meaning": "bad",
+    "example": "悪い夢を見た。",
+    "level": "beginner"
+  },
+  {
+    "word": "人",
+    "reading": "hito",
+    "meaning": "person, people",
+    "example": "あの人は誰ですか？",
+    "level": "beginner"
+  },
+  {
+    "word": "友達",
+    "reading": "tomodachi",
+    "meaning": "friend",
+    "example": "友達と遊ぶ。",
+    "level": "beginner"
+  },
+  {
+    "word": "家族",
+    "reading": "kazoku",
+    "meaning": "family",
+    "example": "家族と住んでいる。",
+    "level": "beginner"
+  },
+  {
+    "word": "水",
+    "reading": "mizu",
+    "meaning": "water",
+    "example": "水をください。",
+    "level": "beginner"
+  },
+  {
+    "word": "時間",
+    "reading": "jikan",
+    "meaning": "time",
+    "example": "時間がない。",
+    "level": "beginner"
+  },
+  {
+    "word": "今日",
+    "reading": "kyou",
+    "meaning": "today",
+    "example": "今日は忙しい。",
+    "level": "beginner"
+  },
+  {
+    "word": "明日",
+    "reading": "ashita",
+    "meaning": "tomorrow",
+    "example": "明日会いましょう。",
+    "level": "beginner"
+  },
+  {
+    "word": "昨日",
+    "reading": "kinou",
+    "meaning": "yesterday",
+    "example": "昨日は楽しかった。",
+    "level": "beginner"
+  },
+  {
+    "word": "今",
+    "reading": "ima",
+    "meaning": "now",
+    "example": "今何時ですか？",
+    "level": "beginner"
+  },
+  {
+    "word": "好き",
+    "reading": "suki",
+    "meaning": "like, love",
+    "example": "寿司が好きです。",
+    "level": "beginner"
+  },
+  {
+    "word": "嫌い",
+    "reading": "kirai",
+    "meaning": "dislike, hate",
+    "example": "野菜が嫌いです。",
+    "level": "beginner"
+  },
+  {
+    "word": "欲しい",
+    "reading": "hoshii",
+    "meaning": "want (something)",
+    "example": "新しいスマホが欲しい。",
+    "level": "beginner"
+  },
+  {
+    "word": "分かる",
+    "reading": "wakaru",
+    "meaning": "to understand",
+    "example": "日本語が分かる。",
+    "level": "beginner"
+  },
+  {
+    "word": "できる",
+    "reading": "dekiru",
+    "meaning": "can do, able to",
+    "example": "料理ができる。",
+    "level": "beginner"
+  },
+  {
+    "word": "ある",
+    "reading": "aru",
+    "meaning": "to exist (inanimate)",
+    "example": "机の上に本がある。",
+    "level": "beginner"
+  },
+  {
+    "word": "いる",
+    "reading": "iru",
+    "meaning": "to exist (animate)",
+    "example": "部屋に猫がいる。",
+    "level": "beginner"
+  },
+  {
+    "word": "する",
+    "reading": "suru",
+    "meaning": "to do",
+    "example": "宿題をする。",
+    "level": "beginner"
+  },
+  {
+    "word": "なる",
+    "reading": "naru",
+    "meaning": "to become",
+    "example": "医者になりたい。",
+    "level": "beginner"
+  },
+  {
+    "word": "思う",
+    "reading": "omou",
+    "meaning": "to think",
+    "example": "そう思います。",
+    "level": "intermediate"
+  },
+  {
+    "word": "知る",
+    "reading": "shiru",
+    "meaning": "to know",
+    "example": "彼を知っている。",
+    "level": "intermediate"
+  },
+  {
+    "word": "覚える",
+    "reading": "oboeru",
+    "meaning": "to remember, to learn",
+    "example": "新しい言葉を覚える。",
+    "level": "intermediate"
+  },
+  {
+    "word": "忘れる",
+    "reading": "wasureru",
+    "meaning": "to forget",
+    "example": "名前を忘れた。",
+    "level": "intermediate"
+  },
+  {
+    "word": "使う",
+    "reading": "tsukau",
+    "meaning": "to use",
+    "example": "パソコンを使う。",
+    "level": "intermediate"
+  },
+  {
+    "word": "待つ",
+    "reading": "matsu",
+    "meaning": "to wait",
+    "example": "ここで待ってください。",
+    "level": "intermediate"
+  },
+  {
+    "word": "始める",
+    "reading": "hajimeru",
+    "meaning": "to begin, to start",
+    "example": "仕事を始める。",
+    "level": "intermediate"
+  },
+  {
+    "word": "終わる",
+    "reading": "owaru",
+    "meaning": "to end, to finish",
+    "example": "授業が終わった。",
+    "level": "intermediate"
+  },
+  {
+    "word": "働く",
+    "reading": "hataraku",
+    "meaning": "to work",
+    "example": "会社で働く。",
+    "level": "intermediate"
+  },
+  {
+    "word": "勉強",
+    "reading": "benkyou",
+    "meaning": "study",
+    "example": "毎日勉強している。",
+    "level": "intermediate"
+  },
+  {
+    "word": "練習",
+    "reading": "renshuu",
+    "meaning": "practice",
+    "example": "日本語を練習する。",
+    "level": "intermediate"
+  }
+]
