@@ -52,18 +52,16 @@ class AppDatabase {
       )
     ''');
 
-    // FSRS card state table
+    // FSRS card state table (FSRS v2 schema)
     await db.execute('''
       CREATE TABLE card_state (
         vocabulary_id TEXT PRIMARY KEY,
+        card_id INTEGER NOT NULL,
         due TEXT NOT NULL,
-        stability REAL NOT NULL,
-        difficulty REAL NOT NULL,
-        elapsed_days INTEGER NOT NULL,
-        scheduled_days INTEGER NOT NULL,
-        reps INTEGER NOT NULL,
-        lapses INTEGER NOT NULL,
-        state INTEGER NOT NULL,
+        stability REAL,
+        difficulty REAL,
+        step INTEGER,
+        state INTEGER NOT NULL DEFAULT 1,
         last_review TEXT,
         FOREIGN KEY (vocabulary_id) REFERENCES vocabulary(id) ON DELETE CASCADE
       )

@@ -34,14 +34,12 @@ void main() {
             await db.execute('''
               CREATE TABLE card_state (
                 vocabulary_id TEXT PRIMARY KEY,
+                card_id INTEGER NOT NULL,
                 due TEXT NOT NULL,
-                stability REAL NOT NULL,
-                difficulty REAL NOT NULL,
-                elapsed_days INTEGER NOT NULL,
-                scheduled_days INTEGER NOT NULL,
-                reps INTEGER NOT NULL,
-                lapses INTEGER NOT NULL,
-                state INTEGER NOT NULL,
+                stability REAL,
+                difficulty REAL,
+                step INTEGER,
+                state INTEGER NOT NULL DEFAULT 1,
                 last_review TEXT
               )
             ''');
@@ -167,16 +165,17 @@ void main() {
         final items = await service.getVocabulary('es');
         var item = items[0];
 
-        // Simulate a review
-        final updatedCard = item.fsrsCard
-          ..reps = 1
-          ..stability = 1.5;
+        // Simulate a review by updating stability
+        final updatedCard = item.fsrsCard.copyWith(
+          stability: 1.5,
+          lastReview: DateTime.now().toUtc(),
+        );
         item = item.copyWithCard(updatedCard);
 
         await service.updateCardState(item);
 
         final retrieved = await service.getVocabularyItem(item.id);
-        expect(retrieved!.fsrsCard.reps, equals(1));
+        expect(retrieved!.fsrsCard.stability, equals(1.5));
       });
     });
 
@@ -264,7 +263,7 @@ void main() {
         // Simulate reviewing 'hola'
         final items = await service.getVocabulary('es');
         final hola = items.firstWhere((i) => i.word == 'hola');
-        final reviewedCard = hola.fsrsCard..reps = 1;
+        final reviewedCard = hola.fsrsCard.copyWith(lastReview: DateTime.now().toUtc());
         await service.updateCardState(hola.copyWithCard(reviewedCard));
 
         final known = await service.getKnownVocabulary('es');

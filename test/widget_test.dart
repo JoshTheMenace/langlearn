@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:langlearn/features/study/widgets/flashcard.dart';
 import 'package:langlearn/features/study/widgets/rating_buttons.dart';
 import 'package:langlearn/features/srs/models.dart';
-import 'package:fsrs/fsrs.dart';
+import 'package:fsrs/fsrs.dart' as fsrs;
 
 void main() {
   group('Flashcard Widget', () {
+    int cardIdCounter = 0;
+
     VocabularyItem createTestItem({
       String word = 'hola',
       String? reading = 'OH-lah',
@@ -24,7 +26,7 @@ void main() {
         languageCode: 'es',
         createdAt: now,
         updatedAt: now,
-        fsrsCard: Card(),
+        fsrsCard: fsrs.Card(cardId: cardIdCounter++),
       );
     }
 
@@ -156,7 +158,7 @@ void main() {
     });
 
     testWidgets('calls onRating with Again when Again pressed', (tester) async {
-      Rating? selectedRating;
+      fsrs.Rating? selectedRating;
 
       await tester.pumpWidget(
         MaterialApp(
@@ -169,11 +171,11 @@ void main() {
       );
 
       await tester.tap(find.text('Again'));
-      expect(selectedRating, equals(Rating.again));
+      expect(selectedRating, equals(fsrs.Rating.again));
     });
 
     testWidgets('calls onRating with Good when Good pressed', (tester) async {
-      Rating? selectedRating;
+      fsrs.Rating? selectedRating;
 
       await tester.pumpWidget(
         MaterialApp(
@@ -186,11 +188,11 @@ void main() {
       );
 
       await tester.tap(find.text('Good'));
-      expect(selectedRating, equals(Rating.good));
+      expect(selectedRating, equals(fsrs.Rating.good));
     });
 
     testWidgets('calls onRating with Easy when Easy pressed', (tester) async {
-      Rating? selectedRating;
+      fsrs.Rating? selectedRating;
 
       await tester.pumpWidget(
         MaterialApp(
@@ -203,7 +205,7 @@ void main() {
       );
 
       await tester.tap(find.text('Easy'));
-      expect(selectedRating, equals(Rating.easy));
+      expect(selectedRating, equals(fsrs.Rating.easy));
     });
   });
 

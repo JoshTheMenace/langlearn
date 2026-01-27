@@ -3,60 +3,60 @@ import 'package:fsrs/fsrs.dart';
 import '../../core/constants.dart';
 import 'models.dart';
 
+/// Scheduling preview info for a single rating option.
+class SchedulingPreview {
+  final Card card;
+  final DateTime due;
+
+  const SchedulingPreview({required this.card, required this.due});
+}
+
 /// Adaptive SRS Engine using the FSRS algorithm.
 ///
 /// This engine wraps the FSRS package to provide spaced repetition
 /// scheduling for vocabulary items.
 class SRSEngine {
-  final FSRS _fsrs;
+  final Scheduler _scheduler;
 
   /// Create an SRS engine with custom or default parameters.
-  SRSEngine({Parameters? parameters})
-      : _fsrs = FSRS(parameters ?? _defaultParameters());
+  SRSEngine({Scheduler? scheduler})
+      : _scheduler = scheduler ?? _defaultScheduler();
 
-  /// Default FSRS parameters optimized for language learning.
-  static Parameters _defaultParameters() {
-    return Parameters()
-      ..requestRetention = AppConstants.defaultRetentionRate
-      ..maximumInterval = 36500 // 100 years max
-      ..w = [
-        0.4072,
-        1.1829,
-        3.1262,
-        15.4722,
-        7.2102,
-        0.5316,
-        1.0651,
-        0.0234,
-        1.616,
-        0.1544,
-        1.0824,
-        1.9813,
-        0.0953,
-        0.2975,
-        2.2042,
-        0.2407,
-        2.9466,
-        0.5034,
-        0.6567
-      ]; // FSRS-5 optimal weights
+  /// Default FSRS scheduler optimized for language learning.
+  static Scheduler _defaultScheduler() {
+    return Scheduler(
+      desiredRetention: AppConstants.defaultRetentionRate,
+      maximumInterval: 36500, // 100 years max
+      enableFuzzing: false, // Disable fuzzing for predictable tests
+    );
   }
 
   /// Schedule the next review for a card based on the rating.
   ///
   /// Returns the updated card with new scheduling information.
   Card scheduleReview(Card card, Rating rating, {DateTime? now}) {
-    final reviewTime = now ?? DateTime.now();
-    final scheduling = _fsrs.repeat(card, reviewTime);
-    return scheduling[rating]!.card;
+    final reviewTime = (now ?? DateTime.now()).toUtc();
+    final result = _scheduler.reviewCard(card, rating, reviewDateTime: reviewTime);
+    return result.card;
   }
 
   /// Get all possible scheduling outcomes for a card.
   ///
-  /// Returns a map of Rating -> SchedulingInfo for UI preview.
-  Map<Rating, SchedulingInfo> previewScheduling(Card card, {DateTime? now}) {
-    final reviewTime = now ?? DateTime.now();
-    return _fsrs.repeat(card, reviewTime);
+  /// Returns a map of Rating -> SchedulingPreview for UI preview.
+  Map<Rating, SchedulingPreview> previewScheduling(Card card, {DateTime? now}) {
+    final reviewTime = (now ?? DateTime.now()).toUtc();
+    final results = <Rating, SchedulingPreview>{};
+
+    for (final rating in Rating.values) {
+      final result = _scheduler.reviewCard(
+        card.copyWith(), // Use a copy to avoid mutation
+        rating,
+        reviewDateTime: reviewTime,
+      );
+      results[rating] = SchedulingPreview(card: result.card, due: result.card.due);
+    }
+
+    return results;
   }
 
   /// Get items that are due for review.
@@ -94,8 +94,12 @@ class SRSEngine {
 
   /// Calculate the retrievability (probability of recall) for a card.
   double getRetrievability(Card card, {DateTime? now}) {
-    final currentTime = now ?? DateTime.now();
-    return _fsrs.getRetrievability(card, currentTime) ?? 1.0;
+    final currentTime = (now ?? DateTime.now()).toUtc();
+    // New cards (no lastReview) have full retrievability
+    if (card.lastReview == null) {
+      return 1.0;
+    }
+    return _scheduler.getCardRetrievability(card, currentDateTime: currentTime);
   }
 
   /// Calculate statistics for a list of items.

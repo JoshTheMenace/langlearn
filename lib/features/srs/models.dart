@@ -50,7 +50,7 @@ class VocabularyItem extends Equatable {
       level: level,
       createdAt: now,
       updatedAt: now,
-      fsrsCard: Card(),
+      fsrsCard: Card(cardId: now.millisecondsSinceEpoch),
     );
   }
 
@@ -74,7 +74,8 @@ class VocabularyItem extends Equatable {
   bool get isDue => fsrsCard.due.isBefore(DateTime.now());
 
   /// Check if this is a new item (never reviewed)
-  bool get isNew => fsrsCard.state == State.newState;
+  /// In FSRS v2, new cards are in learning state with step 0 and no lastReview
+  bool get isNew => fsrsCard.lastReview == null;
 
   /// Convert to database map
   Map<String, dynamic> toMap() {
@@ -95,14 +96,12 @@ class VocabularyItem extends Equatable {
   Map<String, dynamic> cardToMap() {
     return {
       'vocabulary_id': id,
+      'card_id': fsrsCard.cardId,
       'due': fsrsCard.due.toIso8601String(),
-      'stability': fsrsCard.stability,
-      'difficulty': fsrsCard.difficulty,
-      'elapsed_days': fsrsCard.elapsedDays,
-      'scheduled_days': fsrsCard.scheduledDays,
-      'reps': fsrsCard.reps,
-      'lapses': fsrsCard.lapses,
-      'state': fsrsCard.state.index,
+      'stability': fsrsCard.stability ?? 0.0,
+      'difficulty': fsrsCard.difficulty ?? 0.0,
+      'step': fsrsCard.step,
+      'state': fsrsCard.state.value,
       'last_review': fsrsCard.lastReview?.toIso8601String(),
     };
   }
@@ -112,20 +111,20 @@ class VocabularyItem extends Equatable {
       Map<String, dynamic> map, Map<String, dynamic>? cardMap) {
     Card card;
     if (cardMap != null) {
-      card = Card()
-        ..due = DateTime.parse(cardMap['due'] as String)
-        ..stability = (cardMap['stability'] as num).toDouble()
-        ..difficulty = (cardMap['difficulty'] as num).toDouble()
-        ..elapsedDays = cardMap['elapsed_days'] as int
-        ..scheduledDays = cardMap['scheduled_days'] as int
-        ..reps = cardMap['reps'] as int
-        ..lapses = cardMap['lapses'] as int
-        ..state = State.values[cardMap['state'] as int]
-        ..lastReview = cardMap['last_review'] != null
+      final stateValue = cardMap['state'] as int;
+      card = Card(
+        cardId: cardMap['card_id'] as int? ?? DateTime.now().millisecondsSinceEpoch,
+        due: DateTime.parse(cardMap['due'] as String),
+        stability: cardMap['stability'] != null ? (cardMap['stability'] as num).toDouble() : null,
+        difficulty: cardMap['difficulty'] != null ? (cardMap['difficulty'] as num).toDouble() : null,
+        step: cardMap['step'] as int?,
+        state: State.fromValue(stateValue),
+        lastReview: cardMap['last_review'] != null
             ? DateTime.parse(cardMap['last_review'] as String)
-            : null;
+            : null,
+      );
     } else {
-      card = Card();
+      card = Card(cardId: DateTime.now().millisecondsSinceEpoch);
     }
 
     return VocabularyItem(

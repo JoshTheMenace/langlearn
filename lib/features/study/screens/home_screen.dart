@@ -159,6 +159,7 @@ class _HomeTab extends ConsumerWidget {
                     if (context.mounted) {
                       final homeState =
                           context.findAncestorStateOfType<_HomeScreenState>();
+                      // ignore: invalid_use_of_protected_member
                       homeState?.setState(() {
                         homeState._selectedIndex = 1;
                       });

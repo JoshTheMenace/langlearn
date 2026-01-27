@@ -326,7 +326,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
     BuildContext context,
     StudySessionState sessionState,
   ) {
-    final notifier = ref.read(studySessionProvider(languageCode).notifier);
+    final notifier = ref.read(studySessionProvider(widget.languageCode).notifier);
     final currentItem = sessionState.currentItem!;
 
     return SafeArea(

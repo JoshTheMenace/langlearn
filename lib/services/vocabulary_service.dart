@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
-import '../core/constants.dart';
 import '../core/database/database.dart';
 import '../features/srs/models.dart';
 
@@ -175,8 +174,8 @@ class VocabularyService {
       SELECT
         v.id, v.word, v.reading, v.meaning, v.example_sentence,
         v.language_code, v.level, v.created_at, v.updated_at,
-        cs.due, cs.stability, cs.difficulty, cs.elapsed_days,
-        cs.scheduled_days, cs.reps, cs.lapses, cs.state, cs.last_review
+        cs.card_id, cs.due, cs.stability, cs.difficulty, cs.step,
+        cs.state, cs.last_review
       FROM vocabulary v
       LEFT JOIN card_state cs ON v.id = cs.vocabulary_id
       WHERE v.language_code = ?
@@ -201,13 +200,11 @@ class VocabularyService {
       if (row['due'] != null) {
         cardMap = {
           'vocabulary_id': row['id'],
+          'card_id': row['card_id'],
           'due': row['due'],
           'stability': row['stability'],
           'difficulty': row['difficulty'],
-          'elapsed_days': row['elapsed_days'],
-          'scheduled_days': row['scheduled_days'],
-          'reps': row['reps'],
-          'lapses': row['lapses'],
+          'step': row['step'],
           'state': row['state'],
           'last_review': row['last_review'],
         };
@@ -306,12 +303,12 @@ class VocabularyService {
   }) async {
     final db = await _getDatabase();
 
-    // Get vocabulary that has been reviewed at least once
+    // Get vocabulary that has been reviewed at least once (has lastReview)
     final results = await db.rawQuery('''
       SELECT v.word
       FROM vocabulary v
       JOIN card_state cs ON v.id = cs.vocabulary_id
-      WHERE v.language_code = ? AND cs.reps > 0
+      WHERE v.language_code = ? AND cs.last_review IS NOT NULL
       ORDER BY cs.stability DESC
       LIMIT ?
     ''', [languageCode, limit]);
@@ -357,7 +354,7 @@ class VocabularyService {
     final learnedResult = await db.rawQuery('''
       SELECT COUNT(*) as count FROM card_state cs
       JOIN vocabulary v ON cs.vocabulary_id = v.id
-      WHERE v.language_code = ? AND cs.reps > 0
+      WHERE v.language_code = ? AND cs.last_review IS NOT NULL
     ''', [languageCode]);
     final learnedCount = learnedResult.first['count'] as int? ?? 0;
 
