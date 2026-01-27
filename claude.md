@@ -2,49 +2,56 @@
 
 ## Project Overview
 
-LangLearn is a next-generation language learning application built with Flutter (frontend) and Python/FastAPI (backend). It leverages AI for personalized, adaptive learning experiences with full observability via Comet Opik.
+LangLearn is a next-generation language learning application built entirely in Flutter. It leverages Gemini AI for personalized, adaptive learning with realtime voice conversations, and uses Comet Opik for full LLM observability.
 
-**Target**: Hackathon MVP - Simple, functional, well-tested
+**Target**: Hackathon MVP - Simple, functional, well-tested, all-in-one Flutter app
 
 ---
 
 ## Architecture Overview
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    FLUTTER FRONTEND                          │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌─────────────┐  │
-│  │  Study   │  │   Chat   │  │ Progress │  │  Settings   │  │
-│  │  Screen  │  │  Screen  │  │  Screen  │  │   Screen    │  │
-│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └──────┬──────┘  │
-│       └─────────────┴─────────────┴────────────────┘        │
-│                         │                                    │
-│              ┌──────────┴──────────┐                        │
-│              │   API Service Layer │                        │
-│              └──────────┬──────────┘                        │
-└─────────────────────────┼───────────────────────────────────┘
-                          │ HTTP/REST
-┌─────────────────────────┼───────────────────────────────────┐
-│                    PYTHON BACKEND                            │
-│              ┌──────────┴──────────┐                        │
-│              │   FastAPI Router    │                        │
-│              └──────────┬──────────┘                        │
-│       ┌─────────────────┼─────────────────┐                 │
-│       │                 │                 │                 │
-│  ┌────┴────┐     ┌─────┴─────┐    ┌─────┴─────┐            │
-│  │   SRS   │     │    AI     │    │  Learner  │            │
-│  │ Engine  │     │   Layer   │    │   Model   │            │
-│  └────┬────┘     └─────┬─────┘    └─────┬─────┘            │
-│       │                │                │                   │
-│       └────────────────┼────────────────┘                   │
-│              ┌─────────┴─────────┐                          │
-│              │   Comet Opik      │  ← LLM Observability     │
-│              │   (Tracing)       │                          │
-│              └─────────┬─────────┘                          │
-│              ┌─────────┴─────────┐                          │
-│              │     SQLite DB     │                          │
-│              └───────────────────┘                          │
-└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         FLUTTER APP (ALL-IN-ONE)                         │
+│                                                                          │
+│  ┌────────────────────────────────────────────────────────────────────┐ │
+│  │                         UI LAYER                                    │ │
+│  │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐           │ │
+│  │  │  Study   │  │  Voice   │  │ Progress │  │ Language │           │ │
+│  │  │  Screen  │  │   Chat   │  │  Screen  │  │  Select  │           │ │
+│  │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘           │ │
+│  └───────┼─────────────┼─────────────┼─────────────┼─────────────────┘ │
+│          │             │             │             │                    │
+│  ┌───────┴─────────────┴─────────────┴─────────────┴─────────────────┐ │
+│  │                    STATE MANAGEMENT (Riverpod)                     │ │
+│  └───────┬─────────────┬─────────────┬─────────────┬─────────────────┘ │
+│          │             │             │             │                    │
+│  ┌───────┴───┐  ┌──────┴──────┐  ┌──┴───┐  ┌─────┴─────┐              │
+│  │    SRS    │  │   Gemini    │  │Learner│  │  Vocab    │              │
+│  │  Engine   │  │   Service   │  │ Model │  │ Download  │              │
+│  │  (FSRS)   │  │ (Live API)  │  │       │  │  Service  │              │
+│  └───────────┘  └──────┬──────┘  └───────┘  └───────────┘              │
+│                        │                                                │
+│  ┌─────────────────────┴────────────────────────────────────────────┐  │
+│  │                      OPIK SERVICE (REST API)                      │  │
+│  │              Traces all LLM calls for observability               │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+│                                                                          │
+│  ┌────────────────────────────────────────────────────────────────────┐ │
+│  │                    LOCAL STORAGE                                    │ │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐              │ │
+│  │  │   SQLite     │  │    Hive      │  │  Secure      │              │ │
+│  │  │ (Vocab/SRS)  │  │ (Preferences)│  │  Storage     │              │ │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘              │ │
+│  └────────────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                    ┌───────────────┼───────────────┐
+                    ▼               ▼               ▼
+            ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+            │   Gemini    │ │  Opik Cloud │ │   Vocab     │
+            │  Live API   │ │  (Tracing)  │ │   Source    │
+            └─────────────┘ └─────────────┘ └─────────────┘
 ```
 
 ---
@@ -53,310 +60,658 @@ LangLearn is a next-generation language learning application built with Flutter 
 
 ### Pillar 1: Adaptive SRS Engine
 
-**Goal**: Smart spaced repetition that goes beyond basic SM-2
+**Goal**: Smart spaced repetition using the FSRS algorithm
 
-**Hackathon Scope**:
-- FSRS-lite algorithm (simplified Free Spaced Repetition Scheduler)
-- Multi-signal tracking: correctness, response time, confidence
-- Knowledge graph structure: words → related words → sentences
+**Implementation**: Using [dart-fsrs](https://pub.dev/packages/fsrs) package
+
+**Key Features**:
+- FSRS v5 algorithm (state-of-the-art spaced repetition)
+- Multi-signal tracking: correctness, response time
+- Configurable retention rate (default 90%)
+- Learning steps for new cards
 
 **Data Model**:
-```python
-class ReviewItem:
-    id: str
-    word: str
-    reading: str  # pronunciation
-    meaning: str
-    example_sentence: str
+```dart
+// Using FSRS package models
+import 'package:fsrs/fsrs.dart';
 
-class ReviewSignal:
-    item_id: str
-    correct: bool
-    latency_ms: int
-    context: str  # "isolated" | "sentence" | "listening"
-    timestamp: datetime
+class VocabularyItem {
+  final String id;
+  final String word;
+  final String reading;       // pronunciation/romanization
+  final String meaning;
+  final String? exampleSentence;
+  final String sourceLanguage;
+  final String targetLanguage;
 
-class ItemSchedule:
-    item_id: str
-    difficulty: float  # 0.0-1.0
-    stability: float   # days until 90% recall probability
-    due_date: datetime
-    review_count: int
+  // FSRS scheduling data
+  Card fsrsCard;  // From fsrs package
+}
+
+class ReviewResult {
+  final String itemId;
+  final Rating rating;  // Again, Hard, Good, Easy (from fsrs)
+  final int responseTimeMs;
+  final DateTime timestamp;
+}
 ```
 
-**API Endpoints**:
-```
-GET  /api/srs/due          → Get items due for review
-POST /api/srs/review       → Submit review result
-GET  /api/srs/stats        → Get learning statistics
+**FSRS Usage**:
+```dart
+import 'package:fsrs/fsrs.dart';
+
+class SRSEngine {
+  final FSRS fsrs = FSRS(Parameters()
+    ..requestRetention = 0.9  // 90% target retention
+  );
+
+  SchedulingCards scheduleReview(Card card, Rating rating) {
+    return fsrs.repeat(card, DateTime.now())[rating]!;
+  }
+
+  List<VocabularyItem> getDueItems(List<VocabularyItem> items) {
+    final now = DateTime.now();
+    return items
+      .where((item) => item.fsrsCard.due.isBefore(now))
+      .toList()
+      ..sort((a, b) => a.fsrsCard.due.compareTo(b.fsrsCard.due));
+  }
+}
 ```
 
 **Key Files**:
-- `backend/app/srs/engine.py` - FSRS algorithm implementation
-- `backend/app/srs/models.py` - Data models
-- `backend/app/srs/router.py` - API endpoints
-- `backend/tests/test_srs.py` - Unit tests
+- `lib/features/srs/engine.dart` - SRS engine wrapping FSRS
+- `lib/features/srs/models.dart` - Data models
+- `lib/features/srs/providers.dart` - Riverpod providers
+- `test/features/srs/engine_test.dart` - Unit tests
 
 ---
 
-### Pillar 2: Generative AI Layer
+### Pillar 2: Generative AI Layer (Gemini Live API)
 
-**Goal**: LLM-powered content generation and tutoring
+**Goal**: Real-time voice conversations and AI-powered content generation
 
-**Hackathon Scope**:
-- Sentence generation constrained by user's known vocabulary
-- Simple conversation practice (tutor mode)
-- Error explanation when user makes mistakes
-- Gemini API integration (fast, cost-effective)
+**Implementation**: [Firebase AI Logic](https://firebase.google.com/docs/ai-logic/live-api) with Gemini Live API
 
-**Core Functions**:
-```python
-@opik.track
-async def generate_example_sentences(
-    word: str,
-    user_level: str,
-    known_vocab: list[str],
-    count: int = 3
-) -> list[str]:
-    """Generate contextual example sentences for a word."""
-    pass
+**Key Features**:
+- Real-time bidirectional audio streaming
+- Voice Activity Detection (VAD)
+- Barge-in capability (interrupt AI mid-response)
+- 24 language support with natural TTS
+- Text generation for sentences/explanations
 
-@opik.track
-async def chat_with_tutor(
-    message: str,
-    conversation_history: list[dict],
-    user_level: str,
-    target_language: str
-) -> TutorResponse:
-    """AI tutor conversation with corrections."""
-    pass
+**Core Services**:
+```dart
+// lib/services/gemini_service.dart
+import 'package:firebase_ai/firebase_ai.dart';
 
-@opik.track
-async def explain_error(
-    user_input: str,
-    correct_form: str,
-    error_type: str
-) -> ErrorExplanation:
-    """Generate explanation for user's mistake."""
-    pass
+class GeminiService {
+  late final GenerativeModel _textModel;
+  late final LiveSession _liveSession;
+  final OpikService _opik;
+
+  GeminiService(this._opik) {
+    _textModel = FirebaseAI.googleAI().generativeModel(
+      model: 'gemini-2.5-flash',
+    );
+  }
+
+  /// Generate example sentences for a word
+  Future<List<String>> generateSentences({
+    required String word,
+    required String targetLanguage,
+    required String userLevel,
+    required List<String> knownVocab,
+    int count = 3,
+  }) async {
+    final startTime = DateTime.now();
+
+    final prompt = '''
+Generate $count simple sentences in $targetLanguage using the word "$word".
+User level: $userLevel
+Only use vocabulary from this list (plus the target word): ${knownVocab.join(', ')}
+Return as JSON array of strings.
+''';
+
+    final response = await _textModel.generateContent([Content.text(prompt)]);
+
+    // Log to Opik
+    await _opik.logTrace(
+      name: 'generate_sentences',
+      input: {'word': word, 'language': targetLanguage, 'level': userLevel},
+      output: {'sentences': response.text},
+      durationMs: DateTime.now().difference(startTime).inMilliseconds,
+    );
+
+    return _parseSentences(response.text ?? '[]');
+  }
+
+  /// Start real-time voice conversation
+  Future<LiveSession> startVoiceChat({
+    required String targetLanguage,
+    required String userLevel,
+    required String systemPrompt,
+  }) async {
+    _liveSession = await FirebaseAI.googleAI().liveModel(
+      model: 'gemini-2.5-flash-live',
+      config: LiveGenerationConfig(
+        speechConfig: SpeechConfig(
+          voiceConfig: VoiceConfig(prebuiltVoiceConfig:
+            PrebuiltVoiceConfig(voiceName: 'Kore')  // Natural voice
+          ),
+        ),
+        systemInstruction: Content.text(systemPrompt),
+      ),
+    ).connect();
+
+    return _liveSession;
+  }
+
+  /// Get error explanation
+  Future<ErrorExplanation> explainError({
+    required String userInput,
+    required String correctForm,
+    required String targetLanguage,
+  }) async {
+    final startTime = DateTime.now();
+
+    final prompt = '''
+The user wrote: "$userInput"
+The correct form is: "$correctForm"
+Language: $targetLanguage
+
+Explain the mistake clearly and concisely. Include:
+1. What was wrong
+2. The grammar rule
+3. A tip to remember
+
+Return as JSON with fields: explanation, rule, tip
+''';
+
+    final response = await _textModel.generateContent([Content.text(prompt)]);
+
+    await _opik.logTrace(
+      name: 'explain_error',
+      input: {'userInput': userInput, 'correctForm': correctForm},
+      output: response.text,
+      durationMs: DateTime.now().difference(startTime).inMilliseconds,
+    );
+
+    return ErrorExplanation.fromJson(response.text ?? '{}');
+  }
+}
 ```
 
-**API Endpoints**:
-```
-POST /api/ai/generate-sentences  → Generate example sentences
-POST /api/ai/chat               → Chat with AI tutor
-POST /api/ai/explain-error      → Get error explanation
+**Voice Chat Flow**:
+```dart
+// lib/features/chat/voice_chat_screen.dart
+class VoiceChatScreen extends ConsumerStatefulWidget {
+  // Real-time voice conversation with AI tutor
+
+  void _startConversation() async {
+    final session = await ref.read(geminiServiceProvider).startVoiceChat(
+      targetLanguage: 'Spanish',
+      userLevel: 'beginner',
+      systemPrompt: '''
+You are a friendly language tutor. Speak in simple Spanish.
+Gently correct mistakes. Stay encouraging.
+''',
+    );
+
+    // Send audio stream from microphone
+    session.sendAudioStream(_microphoneStream);
+
+    // Receive and play AI audio responses
+    session.receiveAudioStream.listen((audioData) {
+      _audioPlayer.playStream(audioData);
+    });
+  }
+}
 ```
 
 **Key Files**:
-- `backend/app/ai/service.py` - AI service with Opik tracing
-- `backend/app/ai/prompts.py` - Prompt templates
-- `backend/app/ai/router.py` - API endpoints
-- `backend/tests/test_ai.py` - Unit tests (mocked LLM)
+- `lib/services/gemini_service.dart` - Gemini API wrapper
+- `lib/features/chat/voice_chat_screen.dart` - Voice UI
+- `lib/features/chat/providers.dart` - Chat state
+- `test/services/gemini_service_test.dart` - Tests (mocked)
 
 ---
 
 ### Pillar 3: Learner Model
 
-**Goal**: Track everything about the learner for personalization
+**Goal**: Track learner progress for personalization
 
-**Hackathon Scope**:
-- Knowledge state per item (probability of recall)
-- Learning patterns (session length, time of day)
-- Error history with categorization
-- Simple event stream for analytics
+**Key Features**:
+- Knowledge state per vocabulary item
+- Session history and patterns
+- Error categorization
+- Multi-language progress tracking
 
 **Data Model**:
-```python
-class LearnerProfile:
-    user_id: str
-    target_language: str
-    current_level: str  # "beginner" | "intermediate" | "advanced"
-    interests: list[str]
-    daily_goal_minutes: int
+```dart
+// lib/features/learner/models.dart
 
-class KnowledgeState:
-    user_id: str
-    item_id: str
-    recall_probability: float
-    last_reviewed: datetime
-    times_correct: int
-    times_incorrect: int
-    avg_response_time_ms: int
+class LearnerProfile {
+  final String id;
+  final String nativeLanguage;
+  final List<LanguageProgress> languages;
+  final List<String> interests;
+  final int dailyGoalMinutes;
+  final DateTime createdAt;
+}
 
-class LearningEvent:
-    user_id: str
-    event_type: str  # "review" | "session_start" | "chat" | "error"
-    data: dict
-    timestamp: datetime
-```
+class LanguageProgress {
+  final String languageCode;
+  final String languageName;
+  final String level;  // beginner, intermediate, advanced
+  final int totalItemsLearned;
+  final int currentStreak;
+  final Duration totalStudyTime;
+  final DateTime lastStudyDate;
+}
 
-**API Endpoints**:
-```
-GET  /api/learner/profile       → Get learner profile
-PUT  /api/learner/profile       → Update profile
-GET  /api/learner/knowledge     → Get knowledge state
-GET  /api/learner/analytics     → Get learning analytics
+class KnowledgeState {
+  final String vocabularyItemId;
+  final double recallProbability;  // 0.0 - 1.0
+  final int timesReviewed;
+  final int timesCorrect;
+  final int avgResponseTimeMs;
+  final List<String> commonErrors;
+}
+
+class StudySession {
+  final String id;
+  final String languageCode;
+  final DateTime startedAt;
+  final DateTime? endedAt;
+  final int itemsReviewed;
+  final int correctCount;
+  final List<ReviewResult> reviews;
+}
 ```
 
 **Key Files**:
-- `backend/app/learner/models.py` - Data models
-- `backend/app/learner/service.py` - Business logic
-- `backend/app/learner/router.py` - API endpoints
-- `backend/tests/test_learner.py` - Unit tests
+- `lib/features/learner/models.dart` - Data models
+- `lib/features/learner/repository.dart` - Data persistence
+- `lib/features/learner/providers.dart` - State management
+- `test/features/learner/repository_test.dart` - Tests
 
 ---
 
 ### Pillar 4: Context Engine (Simplified)
 
-**Goal**: Smart notifications and study session optimization
+**Goal**: Smart study recommendations and motivation
 
-**Hackathon Scope**:
-- Optimal study time detection based on history
-- Smart session length recommendations
-- Streak tracking and motivation
+**Key Features**:
+- Streak tracking
+- Optimal session length recommendations
 - Due item notifications
+- Study time pattern detection
 
 **Data Model**:
-```python
-class StudySession:
-    user_id: str
-    started_at: datetime
-    ended_at: datetime
-    items_reviewed: int
-    accuracy: float
+```dart
+// lib/features/context/models.dart
 
-class StudyRecommendation:
-    optimal_time: str  # "morning" | "afternoon" | "evening"
-    recommended_duration_minutes: int
-    items_due: int
-    streak_days: int
-```
+class StudyRecommendation {
+  final String optimalTime;  // "morning", "afternoon", "evening"
+  final int recommendedDurationMinutes;
+  final int itemsDue;
+  final int streakDays;
+  final String motivationalMessage;
+}
 
-**API Endpoints**:
-```
-GET  /api/context/recommendation  → Get study recommendation
-GET  /api/context/streak          → Get streak info
-POST /api/context/session/start   → Start study session
-POST /api/context/session/end     → End study session
+class ContextService {
+  StudyRecommendation getRecommendation(LearnerProfile profile, List<StudySession> history) {
+    final avgSessionLength = _calculateAvgSessionLength(history);
+    final bestTime = _detectBestStudyTime(history);
+    final streak = _calculateStreak(history);
+    final dueItems = _countDueItems(profile);
+
+    return StudyRecommendation(
+      optimalTime: bestTime,
+      recommendedDurationMinutes: min(avgSessionLength + 5, 30),
+      itemsDue: dueItems,
+      streakDays: streak,
+      motivationalMessage: _getMotivation(streak, dueItems),
+    );
+  }
+}
 ```
 
 **Key Files**:
-- `backend/app/context/service.py` - Context analysis
-- `backend/app/context/router.py` - API endpoints
-- `backend/tests/test_context.py` - Unit tests
+- `lib/features/context/service.dart` - Context analysis
+- `lib/features/context/providers.dart` - State
+- `test/features/context/service_test.dart` - Tests
+
+---
+
+## Opik Integration (REST API)
+
+**Goal**: Full observability for all LLM interactions
+
+**Implementation**: Direct REST API calls to Opik Cloud
+
+**Base URL**: `https://www.comet.com/opik/api/v1` (Cloud)
+
+**Service Implementation**:
+```dart
+// lib/services/opik_service.dart
+import 'package:dio/dio.dart';
+import 'package:uuid/uuid.dart';
+
+class OpikService {
+  final Dio _dio;
+  final String _apiKey;
+  final String _workspaceName;
+  final String _projectName;
+  final _uuid = const Uuid();
+
+  OpikService({
+    required String apiKey,
+    required String workspaceName,
+    String projectName = 'langlearn',
+  }) : _apiKey = apiKey,
+       _workspaceName = workspaceName,
+       _projectName = projectName,
+       _dio = Dio(BaseOptions(
+         baseUrl: 'https://www.comet.com/opik/api/v1',
+         headers: {
+           'Authorization': 'Bearer $apiKey',
+           'Content-Type': 'application/json',
+         },
+       ));
+
+  /// Log a trace for an LLM operation
+  Future<void> logTrace({
+    required String name,
+    required Map<String, dynamic> input,
+    required dynamic output,
+    required int durationMs,
+    Map<String, dynamic>? metadata,
+    String? parentSpanId,
+  }) async {
+    final traceId = _uuid.v4();
+    final spanId = _uuid.v4();
+
+    try {
+      // Create trace
+      await _dio.post('/private/traces', data: {
+        'id': traceId,
+        'name': name,
+        'project_name': _projectName,
+        'start_time': DateTime.now().subtract(Duration(milliseconds: durationMs)).toIso8601String(),
+        'end_time': DateTime.now().toIso8601String(),
+        'input': input,
+        'output': output,
+        'metadata': metadata ?? {},
+      });
+
+      // Create span within trace
+      await _dio.post('/private/spans', data: {
+        'id': spanId,
+        'trace_id': traceId,
+        'parent_span_id': parentSpanId,
+        'name': name,
+        'type': 'llm',
+        'start_time': DateTime.now().subtract(Duration(milliseconds: durationMs)).toIso8601String(),
+        'end_time': DateTime.now().toIso8601String(),
+        'input': input,
+        'output': output,
+        'metadata': {
+          'duration_ms': durationMs,
+          ...?metadata,
+        },
+      });
+    } catch (e) {
+      // Log locally if Opik fails - don't break the app
+      print('Opik logging failed: $e');
+    }
+  }
+
+  /// Log a conversation turn
+  Future<void> logConversationTurn({
+    required String conversationId,
+    required String userMessage,
+    required String aiResponse,
+    required int durationMs,
+    String? languageCode,
+  }) async {
+    await logTrace(
+      name: 'conversation_turn',
+      input: {
+        'conversation_id': conversationId,
+        'user_message': userMessage,
+        'language': languageCode,
+      },
+      output: {
+        'ai_response': aiResponse,
+      },
+      durationMs: durationMs,
+      metadata: {
+        'type': 'voice_chat',
+        'language': languageCode,
+      },
+    );
+  }
+
+  /// Log sentence generation
+  Future<void> logSentenceGeneration({
+    required String word,
+    required String language,
+    required List<String> sentences,
+    required int durationMs,
+  }) async {
+    await logTrace(
+      name: 'generate_sentences',
+      input: {
+        'word': word,
+        'language': language,
+      },
+      output: {
+        'sentences': sentences,
+        'count': sentences.length,
+      },
+      durationMs: durationMs,
+    );
+  }
+
+  /// Log error explanation
+  Future<void> logErrorExplanation({
+    required String userInput,
+    required String correctForm,
+    required String explanation,
+    required int durationMs,
+  }) async {
+    await logTrace(
+      name: 'error_explanation',
+      input: {
+        'user_input': userInput,
+        'correct_form': correctForm,
+      },
+      output: {
+        'explanation': explanation,
+      },
+      durationMs: durationMs,
+    );
+  }
+
+  /// Get project metrics (for analytics display)
+  Future<Map<String, dynamic>> getProjectMetrics() async {
+    final response = await _dio.get('/private/projects/$_projectName/metrics');
+    return response.data;
+  }
+}
+```
+
+**What Gets Traced**:
+- All Gemini text generation calls
+- Voice conversation turns
+- Error explanations
+- Response latencies
+- Token usage (when available)
+
+**Dashboard**: View traces at [comet.com/opik](https://www.comet.com/site/products/opik/)
+
+**Key Files**:
+- `lib/services/opik_service.dart` - Opik REST client
+- `test/services/opik_service_test.dart` - Tests
+
+---
+
+## Vocabulary Download Service
+
+**Goal**: Download vocabulary packs when user selects a language
+
+**Implementation**:
+```dart
+// lib/services/vocabulary_service.dart
+
+class VocabularyService {
+  final Dio _dio;
+  final Database _db;
+
+  /// Available language packs
+  static const languagePacks = {
+    'es': 'Spanish',
+    'fr': 'French',
+    'de': 'German',
+    'ja': 'Japanese',
+    'ko': 'Korean',
+    'zh': 'Chinese (Mandarin)',
+    'it': 'Italian',
+    'pt': 'Portuguese',
+    'ru': 'Russian',
+    'ar': 'Arabic',
+  };
+
+  /// Download vocabulary pack for a language
+  Future<void> downloadLanguagePack(String languageCode) async {
+    // Could use various sources:
+    // - GitHub raw files
+    // - Firebase Storage
+    // - Custom API
+
+    final response = await _dio.get(
+      'https://raw.githubusercontent.com/langlearn/vocab-packs/main/$languageCode/basic.json'
+    );
+
+    final List<dynamic> items = jsonDecode(response.data);
+
+    for (final item in items) {
+      await _db.insert('vocabulary', {
+        'id': const Uuid().v4(),
+        'word': item['word'],
+        'reading': item['reading'],
+        'meaning': item['meaning'],
+        'example_sentence': item['example'],
+        'language_code': languageCode,
+        'level': item['level'] ?? 'beginner',
+        // Initialize FSRS card data
+        'fsrs_state': Card().toJson(),
+      });
+    }
+  }
+
+  /// Get available vocabulary for a language
+  Future<List<VocabularyItem>> getVocabulary(String languageCode) async {
+    final results = await _db.query(
+      'vocabulary',
+      where: 'language_code = ?',
+      whereArgs: [languageCode],
+    );
+    return results.map((r) => VocabularyItem.fromMap(r)).toList();
+  }
+}
+```
+
+**Vocabulary JSON Format**:
+```json
+[
+  {
+    "word": "hola",
+    "reading": "OH-lah",
+    "meaning": "hello",
+    "example": "¡Hola! ¿Cómo estás?",
+    "level": "beginner"
+  },
+  {
+    "word": "gracias",
+    "reading": "GRAH-see-ahs",
+    "meaning": "thank you",
+    "example": "Muchas gracias por tu ayuda.",
+    "level": "beginner"
+  }
+]
+```
+
+**Key Files**:
+- `lib/services/vocabulary_service.dart` - Download & storage
+- `lib/features/language_select/screen.dart` - Language picker UI
+- `test/services/vocabulary_service_test.dart` - Tests
 
 ---
 
 ## Technology Stack
 
-### Frontend (Flutter)
+### Flutter Dependencies
 ```yaml
-dependencies:
-  flutter: sdk
-  # State Management
-  flutter_riverpod: ^2.4.0
+# pubspec.yaml
+name: langlearn
+description: AI-powered language learning app
 
-  # HTTP & API
-  dio: ^5.4.0
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+  # Spaced Repetition
+  fsrs: ^2.0.0
+
+  # HTTP & Networking
+  dio: ^5.4.3
 
   # Local Storage
+  sqflite: ^2.3.2
   hive: ^2.2.3
   hive_flutter: ^1.1.0
+  flutter_secure_storage: ^9.0.0
 
-  # UI Components
-  google_fonts: ^6.1.0
+  # Firebase & Gemini
+  firebase_core: ^2.27.0
+  firebase_ai: ^0.1.0
+
+  # Audio
+  just_audio: ^0.9.37
+  record: ^5.0.5
+  permission_handler: ^11.3.0
+
+  # UI
+  google_fonts: ^6.2.1
   flutter_animate: ^4.5.0
 
-  # Audio (for pronunciation)
-  just_audio: ^0.9.36
+  # Utilities
+  uuid: ^4.3.3
+  intl: ^0.19.0
+  equatable: ^2.0.5
 
 dev_dependencies:
-  flutter_test: sdk
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  riverpod_generator: ^2.4.0
+  build_runner: ^2.4.9
   mockito: ^5.4.4
-  build_runner: ^2.4.8
+  mocktail: ^1.0.3
+
+flutter:
+  uses-material-design: true
 ```
-
-### Backend (Python)
-```
-# requirements.txt
-fastapi>=0.109.0
-uvicorn>=0.27.0
-pydantic>=2.5.0
-sqlalchemy>=2.0.0
-aiosqlite>=0.19.0
-
-# AI/LLM
-google-generativeai>=0.3.0
-opik>=1.9.0
-
-# Testing
-pytest>=8.0.0
-pytest-asyncio>=0.23.0
-pytest-cov>=4.1.0
-httpx>=0.26.0  # For async test client
-```
-
----
-
-## Comet Opik Integration
-
-### Setup
-```python
-# backend/app/core/opik_config.py
-import opik
-
-def configure_opik():
-    """Configure Opik for LLM observability."""
-    opik.configure(
-        api_key=os.getenv("OPIK_API_KEY"),
-        workspace=os.getenv("OPIK_WORKSPACE"),
-        # Or for local: use_local=True
-    )
-```
-
-### Usage Pattern
-```python
-# backend/app/ai/service.py
-import opik
-from opik import track
-
-class AIService:
-
-    @track(name="generate_sentences")
-    async def generate_sentences(
-        self,
-        word: str,
-        user_level: str,
-        known_vocab: list[str]
-    ) -> list[str]:
-        """Generate sentences - automatically traced by Opik."""
-        # LLM call here
-        response = await self.llm.generate(...)
-        return response.sentences
-
-    @track(name="tutor_chat")
-    async def chat(
-        self,
-        message: str,
-        history: list[dict]
-    ) -> str:
-        """Chat response - traced with full context."""
-        # All inputs/outputs logged to Opik
-        response = await self.llm.chat(...)
-        return response.text
-```
-
-### What Gets Traced
-- All LLM API calls (input prompts, outputs, latency)
-- Token usage and costs
-- Error rates and types
-- Response quality metrics
-- User interaction patterns
-
-### Dashboard Access
-- Cloud: https://www.comet.com (free tier available)
-- Self-hosted: `localhost:5173` after running `./opik.sh`
 
 ---
 
@@ -364,177 +719,386 @@ class AIService:
 
 ```
 langlearn/
-├── lib/                          # Flutter frontend
-│   ├── main.dart
+├── lib/
+│   ├── main.dart                    # App entry point
 │   ├── app/
-│   │   ├── app.dart              # App configuration
-│   │   └── router.dart           # Navigation
+│   │   ├── app.dart                 # MaterialApp configuration
+│   │   ├── router.dart              # Navigation/routing
+│   │   └── theme.dart               # App theming
+│   │
 │   ├── features/
-│   │   ├── study/                # Study/review feature
+│   │   ├── study/                   # Flashcard study feature
 │   │   │   ├── screens/
+│   │   │   │   ├── study_screen.dart
+│   │   │   │   └── review_screen.dart
 │   │   │   ├── widgets/
-│   │   │   ├── providers/
-│   │   │   └── models/
-│   │   ├── chat/                 # AI chat feature
-│   │   ├── progress/             # Progress tracking
-│   │   └── settings/             # User settings
+│   │   │   │   ├── flashcard.dart
+│   │   │   │   └── rating_buttons.dart
+│   │   │   ├── providers.dart
+│   │   │   └── models.dart
+│   │   │
+│   │   ├── chat/                    # Voice chat feature
+│   │   │   ├── screens/
+│   │   │   │   └── voice_chat_screen.dart
+│   │   │   ├── widgets/
+│   │   │   │   ├── chat_bubble.dart
+│   │   │   │   └── voice_indicator.dart
+│   │   │   └── providers.dart
+│   │   │
+│   │   ├── progress/                # Progress tracking
+│   │   │   ├── screens/
+│   │   │   │   └── progress_screen.dart
+│   │   │   ├── widgets/
+│   │   │   │   ├── streak_card.dart
+│   │   │   │   └── stats_chart.dart
+│   │   │   └── providers.dart
+│   │   │
+│   │   ├── language_select/         # Language selection
+│   │   │   ├── screens/
+│   │   │   │   └── language_select_screen.dart
+│   │   │   └── providers.dart
+│   │   │
+│   │   ├── learner/                 # Learner model
+│   │   │   ├── models.dart
+│   │   │   ├── repository.dart
+│   │   │   └── providers.dart
+│   │   │
+│   │   ├── srs/                     # SRS engine
+│   │   │   ├── engine.dart
+│   │   │   ├── models.dart
+│   │   │   └── providers.dart
+│   │   │
+│   │   └── context/                 # Context engine
+│   │       ├── service.dart
+│   │       └── providers.dart
+│   │
+│   ├── services/
+│   │   ├── gemini_service.dart      # Gemini API wrapper
+│   │   ├── opik_service.dart        # Opik REST client
+│   │   ├── vocabulary_service.dart  # Vocab download
+│   │   └── audio_service.dart       # Audio recording/playback
+│   │
 │   ├── core/
-│   │   ├── api/                  # API client
-│   │   ├── theme/                # App theming
-│   │   └── utils/                # Utilities
+│   │   ├── database/
+│   │   │   ├── database.dart        # SQLite setup
+│   │   │   └── migrations.dart      # DB migrations
+│   │   ├── config.dart              # App configuration
+│   │   └── constants.dart           # App constants
+│   │
 │   └── shared/
-│       ├── widgets/              # Shared widgets
-│       └── models/               # Shared models
+│       ├── widgets/                 # Shared widgets
+│       │   ├── loading_indicator.dart
+│       │   └── error_view.dart
+│       └── extensions/              # Dart extensions
+│           └── datetime_ext.dart
 │
-├── test/                         # Flutter tests
+├── test/
 │   ├── features/
-│   │   ├── study/
-│   │   ├── chat/
-│   │   └── progress/
-│   ├── core/
+│   │   ├── srs/
+│   │   │   └── engine_test.dart
+│   │   ├── learner/
+│   │   │   └── repository_test.dart
+│   │   └── context/
+│   │       └── service_test.dart
+│   ├── services/
+│   │   ├── gemini_service_test.dart
+│   │   ├── opik_service_test.dart
+│   │   └── vocabulary_service_test.dart
 │   └── widget_test.dart
 │
-├── backend/                      # Python backend
-│   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py               # FastAPI app entry
-│   │   ├── core/
-│   │   │   ├── config.py         # Configuration
-│   │   │   ├── database.py       # Database setup
-│   │   │   └── opik_config.py    # Opik setup
-│   │   ├── srs/                  # SRS Engine
-│   │   │   ├── engine.py
-│   │   │   ├── models.py
-│   │   │   └── router.py
-│   │   ├── ai/                   # AI Layer
-│   │   │   ├── service.py
-│   │   │   ├── prompts.py
-│   │   │   └── router.py
-│   │   ├── learner/              # Learner Model
-│   │   │   ├── models.py
-│   │   │   ├── service.py
-│   │   │   └── router.py
-│   │   └── context/              # Context Engine
-│   │       ├── service.py
-│   │       └── router.py
-│   ├── tests/                    # Backend tests
-│   │   ├── conftest.py
-│   │   ├── test_srs.py
-│   │   ├── test_ai.py
-│   │   ├── test_learner.py
-│   │   └── test_context.py
-│   ├── requirements.txt
-│   └── pytest.ini
+├── integration_test/
+│   └── app_test.dart                # End-to-end tests
 │
-├── pubspec.yaml                  # Flutter dependencies
-├── claude.md                     # This file
-├── QUESTIONS.md                  # Open questions
-└── README.md                     # Project readme
+├── pubspec.yaml
+├── claude.md                        # This file
+├── QUESTIONS.md                     # Remaining questions
+└── README.md
 ```
 
 ---
 
 ## Test-First Development Plan
 
-### Backend Tests (pytest)
-
-**1. SRS Engine Tests** (`test_srs.py`)
-```python
-class TestFSRSEngine:
-    def test_new_item_schedule(self):
-        """New items should be scheduled for immediate review."""
-
-    def test_correct_review_increases_interval(self):
-        """Correct review should increase the next interval."""
-
-    def test_incorrect_review_resets_interval(self):
-        """Incorrect review should decrease/reset interval."""
-
-    def test_response_time_affects_difficulty(self):
-        """Slow responses should increase item difficulty."""
-
-    def test_due_items_ordered_by_priority(self):
-        """Due items should be ordered by overdue amount."""
-```
-
-**2. AI Service Tests** (`test_ai.py`)
-```python
-class TestAIService:
-    def test_generate_sentences_respects_level(self):
-        """Generated sentences should match user's level."""
-
-    def test_generate_sentences_uses_known_vocab(self):
-        """Sentences should only use known vocabulary + target."""
-
-    def test_chat_maintains_context(self):
-        """Chat should reference conversation history."""
-
-    def test_error_explanation_is_helpful(self):
-        """Error explanations should be clear and actionable."""
-```
-
-**3. Learner Model Tests** (`test_learner.py`)
-```python
-class TestLearnerModel:
-    def test_knowledge_state_updates_on_review(self):
-        """Knowledge state should update after review."""
-
-    def test_recall_probability_decays_over_time(self):
-        """Recall probability should decrease without review."""
-
-    def test_analytics_calculates_correctly(self):
-        """Analytics should aggregate data correctly."""
-```
-
-**4. Context Engine Tests** (`test_context.py`)
-```python
-class TestContextEngine:
-    def test_optimal_time_detection(self):
-        """Should detect user's optimal study time."""
-
-    def test_session_duration_recommendation(self):
-        """Should recommend appropriate session length."""
-
-    def test_streak_tracking(self):
-        """Should track consecutive study days."""
-```
-
-### Frontend Tests (Flutter)
-
-**1. Widget Tests**
+### SRS Engine Tests
 ```dart
-// test/features/study/study_card_test.dart
-void main() {
-  testWidgets('StudyCard shows word and meaning', (tester) async {
-    // Test card displays correctly
-  });
+// test/features/srs/engine_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fsrs/fsrs.dart';
+import 'package:langlearn/features/srs/engine.dart';
 
-  testWidgets('StudyCard responds to tap', (tester) async {
-    // Test interaction
+void main() {
+  group('SRSEngine', () {
+    late SRSEngine engine;
+
+    setUp(() {
+      engine = SRSEngine();
+    });
+
+    test('new card starts with correct initial state', () {
+      final card = engine.createNewCard();
+      expect(card.state, equals(State.newState));
+      expect(card.due.isBefore(DateTime.now().add(Duration(seconds: 1))), isTrue);
+    });
+
+    test('correct review increases interval', () {
+      var card = engine.createNewCard();
+      final before = card.scheduledDays;
+
+      card = engine.reviewCard(card, Rating.good);
+
+      expect(card.scheduledDays, greaterThan(before));
+    });
+
+    test('incorrect review decreases interval', () {
+      var card = engine.createNewCard();
+      // First make it a review card
+      card = engine.reviewCard(card, Rating.good);
+      card = engine.reviewCard(card, Rating.good);
+      card = engine.reviewCard(card, Rating.good);
+
+      final before = card.scheduledDays;
+      card = engine.reviewCard(card, Rating.again);
+
+      expect(card.scheduledDays, lessThan(before));
+    });
+
+    test('getDueItems returns only due cards', () {
+      final items = [
+        VocabularyItem(id: '1', fsrsCard: Card()..due = DateTime.now().subtract(Duration(hours: 1))),
+        VocabularyItem(id: '2', fsrsCard: Card()..due = DateTime.now().add(Duration(hours: 1))),
+        VocabularyItem(id: '3', fsrsCard: Card()..due = DateTime.now().subtract(Duration(minutes: 30))),
+      ];
+
+      final due = engine.getDueItems(items);
+
+      expect(due.length, equals(2));
+      expect(due.map((i) => i.id), containsAll(['1', '3']));
+    });
+
+    test('getDueItems sorts by due date', () {
+      final items = [
+        VocabularyItem(id: '1', fsrsCard: Card()..due = DateTime.now().subtract(Duration(hours: 1))),
+        VocabularyItem(id: '2', fsrsCard: Card()..due = DateTime.now().subtract(Duration(hours: 3))),
+        VocabularyItem(id: '3', fsrsCard: Card()..due = DateTime.now().subtract(Duration(hours: 2))),
+      ];
+
+      final due = engine.getDueItems(items);
+
+      expect(due[0].id, equals('2'));  // Most overdue first
+      expect(due[1].id, equals('3'));
+      expect(due[2].id, equals('1'));
+    });
   });
 }
 ```
 
-**2. Provider Tests**
+### Opik Service Tests
 ```dart
-// test/features/study/study_provider_test.dart
-void main() {
-  test('StudyProvider loads due items', () async {
-    // Test state management
-  });
+// test/services/opik_service_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:dio/dio.dart';
+import 'package:langlearn/services/opik_service.dart';
 
-  test('StudyProvider submits review', () async {
-    // Test review submission
+class MockDio extends Mock implements Dio {}
+
+void main() {
+  group('OpikService', () {
+    late OpikService opikService;
+    late MockDio mockDio;
+
+    setUp(() {
+      mockDio = MockDio();
+      opikService = OpikService(
+        apiKey: 'test-key',
+        workspaceName: 'test-workspace',
+        dio: mockDio,  // Inject mock
+      );
+    });
+
+    test('logTrace sends correct data to Opik API', () async {
+      when(() => mockDio.post(any(), data: any(named: 'data')))
+          .thenAnswer((_) async => Response(
+                data: {'success': true},
+                statusCode: 200,
+                requestOptions: RequestOptions(),
+              ));
+
+      await opikService.logTrace(
+        name: 'test_trace',
+        input: {'prompt': 'hello'},
+        output: 'world',
+        durationMs: 100,
+      );
+
+      verify(() => mockDio.post('/private/traces', data: any(named: 'data'))).called(1);
+      verify(() => mockDio.post('/private/spans', data: any(named: 'data'))).called(1);
+    });
+
+    test('logTrace handles errors gracefully', () async {
+      when(() => mockDio.post(any(), data: any(named: 'data')))
+          .thenThrow(DioException(
+            requestOptions: RequestOptions(),
+            type: DioExceptionType.connectionError,
+          ));
+
+      // Should not throw - errors are caught and logged
+      await expectLater(
+        opikService.logTrace(
+          name: 'test_trace',
+          input: {},
+          output: '',
+          durationMs: 0,
+        ),
+        completes,
+      );
+    });
   });
 }
 ```
 
-**3. Integration Tests**
+### Learner Repository Tests
 ```dart
-// integration_test/app_test.dart
+// test/features/learner/repository_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:langlearn/features/learner/repository.dart';
+import 'package:langlearn/features/learner/models.dart';
+
 void main() {
-  testWidgets('Complete study flow', (tester) async {
-    // Test full study session flow
+  group('LearnerRepository', () {
+    late LearnerRepository repository;
+
+    setUp(() async {
+      repository = LearnerRepository(inMemory: true);  // Use in-memory DB for tests
+      await repository.initialize();
+    });
+
+    tearDown(() async {
+      await repository.close();
+    });
+
+    test('saves and retrieves learner profile', () async {
+      final profile = LearnerProfile(
+        id: 'user-1',
+        nativeLanguage: 'en',
+        languages: [],
+        interests: ['travel', 'food'],
+        dailyGoalMinutes: 15,
+      );
+
+      await repository.saveProfile(profile);
+      final retrieved = await repository.getProfile('user-1');
+
+      expect(retrieved, isNotNull);
+      expect(retrieved!.nativeLanguage, equals('en'));
+      expect(retrieved.interests, equals(['travel', 'food']));
+    });
+
+    test('updates language progress', () async {
+      await repository.saveProfile(LearnerProfile(id: 'user-1', nativeLanguage: 'en'));
+
+      await repository.updateLanguageProgress('user-1', LanguageProgress(
+        languageCode: 'es',
+        languageName: 'Spanish',
+        level: 'beginner',
+        totalItemsLearned: 10,
+        currentStreak: 5,
+      ));
+
+      final profile = await repository.getProfile('user-1');
+      expect(profile!.languages.length, equals(1));
+      expect(profile.languages[0].languageCode, equals('es'));
+      expect(profile.languages[0].totalItemsLearned, equals(10));
+    });
+
+    test('calculates streak correctly', () async {
+      await repository.saveProfile(LearnerProfile(id: 'user-1', nativeLanguage: 'en'));
+
+      // Add sessions for 3 consecutive days
+      for (int i = 2; i >= 0; i--) {
+        await repository.saveSession(StudySession(
+          id: 'session-$i',
+          languageCode: 'es',
+          startedAt: DateTime.now().subtract(Duration(days: i)),
+          endedAt: DateTime.now().subtract(Duration(days: i)),
+          itemsReviewed: 10,
+          correctCount: 8,
+        ));
+      }
+
+      final streak = await repository.calculateStreak('user-1');
+      expect(streak, equals(3));
+    });
+  });
+}
+```
+
+### Context Service Tests
+```dart
+// test/features/context/service_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:langlearn/features/context/service.dart';
+import 'package:langlearn/features/learner/models.dart';
+
+void main() {
+  group('ContextService', () {
+    late ContextService service;
+
+    setUp(() {
+      service = ContextService();
+    });
+
+    test('recommends appropriate session duration', () {
+      final history = [
+        StudySession(id: '1', itemsReviewed: 20, startedAt: DateTime.now(), endedAt: DateTime.now().add(Duration(minutes: 10))),
+        StudySession(id: '2', itemsReviewed: 25, startedAt: DateTime.now(), endedAt: DateTime.now().add(Duration(minutes: 12))),
+        StudySession(id: '3', itemsReviewed: 18, startedAt: DateTime.now(), endedAt: DateTime.now().add(Duration(minutes: 8))),
+      ];
+
+      final recommendation = service.getRecommendation(
+        LearnerProfile(id: '1', nativeLanguage: 'en'),
+        history,
+      );
+
+      // Should recommend around average + 5 min, capped at 30
+      expect(recommendation.recommendedDurationMinutes, inInclusiveRange(10, 30));
+    });
+
+    test('detects optimal study time from history', () {
+      final morningHistory = List.generate(10, (i) => StudySession(
+        id: 'm$i',
+        itemsReviewed: 20,
+        correctCount: 18,  // 90% accuracy in morning
+        startedAt: DateTime(2024, 1, 1, 8, 0),
+        endedAt: DateTime(2024, 1, 1, 8, 15),
+      ));
+
+      final eveningHistory = List.generate(10, (i) => StudySession(
+        id: 'e$i',
+        itemsReviewed: 20,
+        correctCount: 14,  // 70% accuracy in evening
+        startedAt: DateTime(2024, 1, 1, 20, 0),
+        endedAt: DateTime(2024, 1, 1, 20, 15),
+      ));
+
+      final recommendation = service.getRecommendation(
+        LearnerProfile(id: '1', nativeLanguage: 'en'),
+        [...morningHistory, ...eveningHistory],
+      );
+
+      expect(recommendation.optimalTime, equals('morning'));
+    });
+
+    test('returns encouraging message based on streak', () {
+      final recommendation = service.getRecommendation(
+        LearnerProfile(id: '1', nativeLanguage: 'en'),
+        [],
+        currentStreak: 7,
+      );
+
+      expect(recommendation.motivationalMessage, isNotEmpty);
+      expect(recommendation.streakDays, equals(7));
+    });
   });
 }
 ```
@@ -543,148 +1107,111 @@ void main() {
 
 ## Implementation Phases
 
-### Phase 1: Foundation (Day 1 Morning)
-- [ ] Set up backend project structure
-- [ ] Set up database models
-- [ ] Implement basic CRUD for vocabulary items
-- [ ] Write tests for database operations
-- [ ] Configure Opik integration
+### Phase 1: Foundation (2-3 hours)
+- [ ] Set up project structure
+- [ ] Add dependencies to pubspec.yaml
+- [ ] Configure SQLite database
+- [ ] Set up Riverpod
+- [ ] Write database tests
 
-### Phase 2: SRS Engine (Day 1 Afternoon)
-- [ ] Implement FSRS algorithm
-- [ ] Create review endpoints
-- [ ] Write comprehensive SRS tests
+### Phase 2: SRS Engine (2-3 hours)
+- [ ] Implement SRS engine with FSRS
+- [ ] Create vocabulary models
+- [ ] Write SRS tests
 - [ ] Test with sample data
 
-### Phase 3: AI Integration (Day 1 Evening)
-- [ ] Set up Gemini API client
-- [ ] Implement sentence generation
-- [ ] Implement tutor chat
-- [ ] Add Opik tracing to all AI calls
-- [ ] Write AI service tests (mocked)
+### Phase 3: Opik Integration (1-2 hours)
+- [ ] Implement OpikService REST client
+- [ ] Add tracing to all AI calls
+- [ ] Write Opik service tests
+- [ ] Verify traces appear in dashboard
 
-### Phase 4: Flutter Frontend (Day 2 Morning)
-- [ ] Set up Flutter project structure
-- [ ] Create study screen UI
-- [ ] Implement API client
-- [ ] Connect to backend
+### Phase 4: Gemini Integration (2-3 hours)
+- [ ] Set up Firebase AI
+- [ ] Implement text generation (sentences, explanations)
+- [ ] Implement voice chat with Live API
+- [ ] Write Gemini service tests (mocked)
+
+### Phase 5: UI - Study Flow (2-3 hours)
+- [ ] Language selection screen
+- [ ] Flashcard study screen
+- [ ] Review results screen
 - [ ] Write widget tests
 
-### Phase 5: Learner Model & Context (Day 2 Afternoon)
-- [ ] Implement learner profile
-- [ ] Add analytics endpoints
-- [ ] Implement session tracking
-- [ ] Write model tests
+### Phase 6: UI - Voice Chat (2-3 hours)
+- [ ] Voice chat screen
+- [ ] Audio recording/playback
+- [ ] Real-time transcription display
+- [ ] Write widget tests
 
-### Phase 6: Polish & Demo (Day 2 Evening)
+### Phase 7: Learner Model & Progress (2 hours)
+- [ ] Implement learner repository
+- [ ] Progress tracking screen
+- [ ] Streak display
+- [ ] Write repository tests
+
+### Phase 8: Polish & Demo (1-2 hours)
 - [ ] End-to-end testing
-- [ ] Fix bugs
-- [ ] Prepare demo data
-- [ ] Create demo script
+- [ ] Bug fixes
+- [ ] Create demo vocabulary
+- [ ] Prepare demo script
 
 ---
 
-## API Quick Reference
+## Environment Setup
 
-### Base URL
-- Local: `http://localhost:8000/api`
-- All endpoints return JSON
-
-### Authentication (Simplified for Hackathon)
-- Use `X-User-ID` header for user identification
-- No JWT/OAuth for MVP
-
-### Common Response Format
-```json
-{
-  "success": true,
-  "data": { ... },
-  "error": null
-}
-```
-
-### Error Format
-```json
-{
-  "success": false,
-  "data": null,
-  "error": {
-    "code": "ITEM_NOT_FOUND",
-    "message": "The requested item does not exist"
-  }
-}
-```
-
----
-
-## Environment Variables
-
-### Backend
-```bash
-# .env
-DATABASE_URL=sqlite+aiosqlite:///./langlearn.db
-GEMINI_API_KEY=your-api-key-here
-OPIK_API_KEY=your-opik-key  # Or use OPIK_USE_LOCAL=true
-OPIK_WORKSPACE=your-workspace
-DEBUG=true
-```
-
-### Frontend
+### Required API Keys
 ```dart
 // lib/core/config.dart
-const apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'http://localhost:8000/api',
-);
+class AppConfig {
+  // Get from https://aistudio.google.com/app/apikey
+  static const geminiApiKey = String.fromEnvironment('GEMINI_API_KEY');
+
+  // Get from https://www.comet.com/account-settings/apiKeys
+  static const opikApiKey = String.fromEnvironment('OPIK_API_KEY');
+  static const opikWorkspace = String.fromEnvironment('OPIK_WORKSPACE');
+}
 ```
 
----
-
-## Running the App
-
-### Backend
+### Running the App
 ```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-### Frontend
-```bash
+# Install dependencies
 flutter pub get
-flutter run
-```
 
-### Tests
-```bash
-# Backend
-cd backend
-pytest -v --cov=app
+# Run with API keys
+flutter run \
+  --dart-define=GEMINI_API_KEY=your-key \
+  --dart-define=OPIK_API_KEY=your-key \
+  --dart-define=OPIK_WORKSPACE=your-workspace
 
-# Frontend
+# Run tests
 flutter test
+
+# Run with coverage
+flutter test --coverage
 ```
 
 ---
 
 ## Key Design Decisions
 
-1. **SQLite for MVP**: Simple, no external database needed
-2. **Riverpod for State**: Modern, testable state management
-3. **FSRS-lite**: Proven algorithm, simpler than full FSRS
-4. **Gemini API**: Fast, cost-effective for hackathon budget
-5. **Opik Tracing**: Full observability without complex setup
-6. **Test-First**: Every feature has tests before implementation
+1. **All-in-Flutter**: No separate backend - simpler deployment, faster development
+2. **FSRS via dart-fsrs**: Proven algorithm, native Dart implementation
+3. **Opik REST API**: Direct integration for LLM observability (hackathon sponsor)
+4. **Gemini Live API**: Real-time voice via Firebase AI Logic
+5. **SQLite + Hive**: Local-first data storage
+6. **Riverpod**: Modern, testable state management
+7. **Test-First**: Every feature has tests before implementation
+8. **Generic Language Support**: Download vocabulary packs per language
 
 ---
 
 ## Resources
 
+- [FSRS Dart Package](https://pub.dev/packages/fsrs)
+- [FSRS GitHub](https://github.com/open-spaced-repetition/dart-fsrs)
+- [Opik REST API](https://www.comet.com/docs/opik/reference/rest-api/overview)
 - [Opik Documentation](https://www.comet.com/docs/opik/)
-- [Opik GitHub](https://github.com/comet-ml/opik)
-- [FSRS Algorithm](https://github.com/open-spaced-repetition/fsrs4anki)
+- [Gemini Live API](https://ai.google.dev/gemini-api/docs/live)
+- [Firebase AI Logic](https://firebase.google.com/docs/ai-logic/live-api)
 - [Flutter Riverpod](https://riverpod.dev/)
-- [FastAPI](https://fastapi.tiangolo.com/)
-- [Gemini API](https://ai.google.dev/)
