@@ -46,6 +46,7 @@ class OpikService {
     Map<String, dynamic>? metadata,
     String? parentTraceId,
     List<String>? tags,
+    String? model,
   }) async {
     if (!isEnabled) {
       _logLocal('Opik disabled - trace: $name');
@@ -68,6 +69,7 @@ class OpikService {
         'metadata': {
           'duration_ms': durationMs,
           'workspace': _workspaceName,
+          if (model != null) 'model': model,
           ...?metadata,
         },
         if (tags != null) 'tags': tags,

@@ -29,6 +29,21 @@ class GeminiInvalidResponseException extends GeminiException {
   GeminiInvalidResponseException(String details) : super('Invalid API response: $details', code: 'INVALID_RESPONSE');
 }
 
+/// Response from the Interactions API.
+class InteractionResponse {
+  final String interactionId;
+  final String text;
+  final bool isComplete;
+  final Map<String, dynamic>? metadata;
+
+  InteractionResponse({
+    required this.interactionId,
+    required this.text,
+    this.isComplete = true,
+    this.metadata,
+  });
+}
+
 /// Response from sentence generation.
 class SentenceGenerationResult {
   final List<String> sentences;
@@ -91,12 +106,15 @@ class TutorResponse {
 /// Service for Gemini AI interactions.
 ///
 /// Handles text generation, conversation, and error explanations.
+/// Uses the new Interactions API for multi-turn conversations with
+/// server-side state management via previous_interaction_id.
 /// All calls are traced via OpikService for observability.
 class GeminiService {
   final Dio _dio;
   final OpikService _opik;
   final String _apiKey;
   final String _model;
+  final String _interactionsModel;
 
   static const _baseUrl = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -109,9 +127,11 @@ class GeminiService {
     Dio? dio,
     String? apiKey,
     String model = 'gemini-2.5-flash-preview-05-20',
+    String interactionsModel = 'gemini-2.5-flash',
   })  : _opik = opikService,
         _apiKey = apiKey ?? AppConfig.geminiApiKey,
         _model = model,
+        _interactionsModel = interactionsModel,
         _dio = dio ??
             Dio(BaseOptions(
               baseUrl: _baseUrl,
@@ -291,6 +311,194 @@ Respond naturally as a tutor. If there are mistakes, correct them kindly.
         error: e.toString(),
       );
     }
+  }
+
+  /// Create an interaction using the new Interactions API.
+  ///
+  /// This uses Google's unified Interactions API which supports:
+  /// - Multi-turn conversations with server-side state management
+  /// - Automatic context caching via previous_interaction_id
+  /// - Reduced token usage for follow-up messages
+  ///
+  /// [input] The user's message or input content
+  /// [previousInteractionId] Optional ID to continue a previous conversation
+  /// [systemInstruction] Optional system prompt for the conversation
+  /// [config] Optional generation configuration
+  Future<InteractionResponse> createInteraction({
+    required String input,
+    String? previousInteractionId,
+    String? systemInstruction,
+    Map<String, dynamic>? config,
+  }) async {
+    if (!isEnabled) {
+      return InteractionResponse(
+        interactionId: 'disabled',
+        text: 'AI is not available. Please check your API configuration.',
+      );
+    }
+
+    final startTime = DateTime.now();
+
+    try {
+      final requestBody = <String, dynamic>{
+        'model': 'models/$_interactionsModel',
+        'input': input,
+      };
+
+      if (previousInteractionId != null && previousInteractionId != 'disabled') {
+        requestBody['previous_interaction_id'] = previousInteractionId;
+      }
+
+      if (systemInstruction != null) {
+        requestBody['config'] = {
+          'system_instruction': systemInstruction,
+          ...?config,
+        };
+      } else if (config != null) {
+        requestBody['config'] = config;
+      }
+
+      final response = await _dio.post(
+        '/interactions',
+        queryParameters: {'key': _apiKey},
+        data: requestBody,
+      );
+
+      final data = response.data as Map<String, dynamic>;
+
+      // Extract interaction ID and response text
+      final interactionId = data['id'] as String? ?? '';
+      final outputText = _extractInteractionText(data);
+
+      final durationMs = DateTime.now().difference(startTime).inMilliseconds;
+
+      // Log to Opik
+      await _opik.logTrace(
+        name: 'interaction_create',
+        input: {
+          'user_input': input,
+          'previous_id': previousInteractionId,
+          'has_system_instruction': systemInstruction != null,
+        },
+        output: {'response': outputText, 'interaction_id': interactionId},
+        durationMs: durationMs,
+        model: _interactionsModel,
+      );
+
+      return InteractionResponse(
+        interactionId: interactionId,
+        text: outputText,
+        metadata: data['metadata'] as Map<String, dynamic>?,
+      );
+    } on DioException catch (e) {
+      return _handleInteractionError(e);
+    } catch (e) {
+      return InteractionResponse(
+        interactionId: '',
+        text: 'An error occurred: ${e.toString()}',
+      );
+    }
+  }
+
+  /// Extract text from Interactions API response.
+  String _extractInteractionText(Map<String, dynamic> data) {
+    // The response structure may vary - handle multiple possible formats
+    if (data.containsKey('output')) {
+      final output = data['output'];
+      if (output is String) return output;
+      if (output is Map) {
+        // Check for text in output object
+        if (output.containsKey('text')) return output['text'] as String;
+        if (output.containsKey('content')) {
+          final content = output['content'];
+          if (content is String) return content;
+          if (content is List && content.isNotEmpty) {
+            final firstPart = content[0];
+            if (firstPart is Map && firstPart.containsKey('text')) {
+              return firstPart['text'] as String;
+            }
+          }
+        }
+      }
+      if (output is List && output.isNotEmpty) {
+        final firstOutput = output[0];
+        if (firstOutput is Map && firstOutput.containsKey('text')) {
+          return firstOutput['text'] as String;
+        }
+      }
+    }
+
+    // Fallback: check candidates (older format)
+    if (data.containsKey('candidates')) {
+      final candidates = data['candidates'] as List?;
+      if (candidates != null && candidates.isNotEmpty) {
+        final candidate = candidates[0] as Map<String, dynamic>;
+        final content = candidate['content'] as Map<String, dynamic>?;
+        if (content != null) {
+          final parts = content['parts'] as List?;
+          if (parts != null && parts.isNotEmpty) {
+            return parts[0]['text'] as String? ?? '';
+          }
+        }
+      }
+    }
+
+    return 'Unable to parse response';
+  }
+
+  /// Handle errors from Interactions API.
+  InteractionResponse _handleInteractionError(DioException e) {
+    String errorMessage;
+
+    if (e.response?.statusCode == 429) {
+      errorMessage = 'Rate limit exceeded. Please try again in a moment.';
+    } else if (e.response?.statusCode == 403) {
+      errorMessage = 'Access forbidden. Please check your API key.';
+    } else if (e.type == DioExceptionType.connectionTimeout ||
+               e.type == DioExceptionType.receiveTimeout) {
+      errorMessage = 'Request timed out. Please try again.';
+    } else if (e.type == DioExceptionType.connectionError) {
+      errorMessage = 'Network error. Please check your connection.';
+    } else {
+      errorMessage = 'An error occurred: ${e.message ?? 'Unknown error'}';
+    }
+
+    return InteractionResponse(
+      interactionId: '',
+      text: errorMessage,
+    );
+  }
+
+  /// Chat with the AI tutor using the Interactions API.
+  ///
+  /// This method uses server-side conversation state management,
+  /// reducing token usage and improving response times for multi-turn
+  /// conversations.
+  Future<InteractionResponse> chatWithInteractions({
+    required String message,
+    required String targetLanguage,
+    required String userLevel,
+    String? previousInteractionId,
+    String? customSystemPrompt,
+  }) async {
+    final systemPrompt = customSystemPrompt ?? '''
+You are a friendly and patient language tutor helping someone learn $targetLanguage.
+The student's level is: $userLevel
+
+Guidelines:
+- Respond primarily in $targetLanguage, using simple language appropriate for their level
+- Gently correct any mistakes the student makes
+- Be encouraging and supportive
+- If they seem confused, you can briefly explain in English
+- Keep responses conversational and natural
+- Provide example sentences when teaching new words
+''';
+
+    return createInteraction(
+      input: message,
+      previousInteractionId: previousInteractionId,
+      systemInstruction: previousInteractionId == null ? systemPrompt : null,
+    );
   }
 
   /// Generate content using Gemini API.

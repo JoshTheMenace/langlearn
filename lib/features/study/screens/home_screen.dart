@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../../services/vocabulary_service.dart';
+import '../../chat/screens/chat_screen.dart';
 import '../../language_select/screens/language_select_screen.dart';
 import 'study_screen.dart';
 
@@ -32,6 +33,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           _HomeTab(languageCode: currentLanguage),
           StudyScreen(languageCode: currentLanguage),
+          ChatScreen(languageCode: currentLanguage),
           const _ProgressTab(),
           const _SettingsTab(),
         ],
@@ -57,6 +59,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             icon: Icon(Icons.school_outlined),
             selectedIcon: Icon(Icons.school),
             label: 'Study',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.smart_toy_outlined),
+            selectedIcon: Icon(Icons.smart_toy),
+            label: 'AI Tutor',
           ),
           NavigationDestination(
             icon: Icon(Icons.bar_chart_outlined),
